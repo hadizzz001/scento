@@ -57,9 +57,8 @@ Delivery fee: $${delivery}
   `;
 
   await resend.emails.send({
-    from: "info@anazon.hadizproductions.com",
-    // to: "alihadimedlej001@gmail.com",
-    to: "batoul@test0.hadizproductions.com",
+    from: "info@scentodiitalia.com",
+    to: "shadikbb@hotmail.com", 
     subject: "New Order from Website",
     text: message,
   });
