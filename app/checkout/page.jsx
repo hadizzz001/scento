@@ -26,19 +26,65 @@ const page = () => {
   const [deliveryFee, setDeliveryFee] = useState(subtotal > 50 ? 0 : 5);
   const [total, setTotal] = useState((subtotal + deliveryFee).toFixed(2));
   const [showLink, setShowLink] = useState(false);
-  const [country, setCountry] = useState('');
+  const [country, setCountry] = useState('Lebanon');
   const [inputs, setInputs] = useState({
     fname: "",
     lname: "",
     phone: "",
-    country: '',
+    country: 'Lebanon',
     city: '',
     apt: '',
     address: '',
     email: '',
   });
 
-  const [cities, setCities] = useState([]);
+  const lebaneseCities = [
+    'Beirut',
+    'Tripoli',
+    'Sidon',
+    'Tyre',
+    'Nabatieh',
+    'Jounieh',
+    'Zahle',
+    'Baalbek',
+    'Byblos (Jbeil)',
+    'Aley',
+    'Baabda',
+    'Batroun',
+    'Bcharre',
+    'Chouf',
+    'Hermel',
+    'Jezzine',
+    'Keserwan',
+    'Marjeyoun',
+    'Metn',
+    'Bint Jbeil',
+    'Rashaya',
+    'Akkar',
+    'Zgharta',
+    'Koura',
+    'Minieh-Danniyeh',
+    'Hasbaya',
+    'West Bekaa',
+    'Anjar',
+    'Broummana',
+    'Dhour El Choueir',
+    'Faraya',
+    'Ghazir',
+    'Halba',
+    'Kfardebian',
+    'Mansourieh',
+    'Sin El Fil',
+    'Dekwaneh',
+    'Antelias',
+    'Jdeideh',
+    'Hazmieh',
+    'Hamra',
+    'Achrafieh',
+    'Verdun',
+    'Raouche',
+  ];
+  const [cities, setCities] = useState(lebaneseCities);
   const [countryData, setCountryData] = useState({
     code: '',
     flag: '',
@@ -81,48 +127,13 @@ const page = () => {
     setTotal((subtotal + deliveryFee).toFixed(2));
   }, [subtotal, deliveryFee]);
 
+  // Country and cities are static (Lebanon)
   useEffect(() => {
-  const fetchCountry = async () => {
-    try {
-      const response = await axios.get('https://ipwho.is/');
-      const countryName = response.data.country; // ipwho.is uses "country" key
-      setCountry(countryName);
-    } catch (error) {
-      console.error('Failed to detect country:', error);
-    }
-  };
-
-  fetchCountry();
-}, []);
-
-  // 2. Fetch cities based on detected country
-  useEffect(() => {
-    const fetchCities = async () => {
-      if (!country) return;
-
-      try {
-        const response = await axios.post('https://countriesnow.space/api/v0.1/countries/cities', {
-          country,
-        });
-
-        if (response.data?.data) {
-          setCities(response.data.data);
-        } else {
-          setCities([]);
-        }
-      } catch (error) {
-        console.error('Failed to fetch cities:', error);
-        setCities([]);
-      }
-    };
-
-    fetchCities();
-
     setInputs((prevValues) => ({
       ...prevValues,
-      country: country,
+      country: 'Lebanon',
     }));
-  }, [country]);
+  }, []);
 
  
 
