@@ -2,6 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sendEmail2 } from '../sendEmail2/sendEmail2'; // adjust path if needed
 
+const DELIVERY_FEE = 5;
+
 export async function POST(req: NextRequest) {
   try {
     const data = await req.json();
@@ -17,7 +19,7 @@ export async function POST(req: NextRequest) {
     formData.set("apt", data.inputs.apt);
     formData.set("items", JSON.stringify(data.items));
     formData.set("subtotal", data.subtotal.toString());
-    formData.set("delivery", data.delivery.toString());
+    formData.set("delivery", DELIVERY_FEE.toString());
     formData.set("total", data.total.toString());
 
     await sendEmail2(formData);

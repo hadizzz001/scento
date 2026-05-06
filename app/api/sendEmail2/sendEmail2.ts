@@ -58,7 +58,7 @@ Delivery fee: $${delivery}
 
   await resend.emails.send({
     from: "info@scentodiitalia.com",
-    to: "shadikbb@hotmail.com", 
+    to: "info@scentodiitalia.com", 
     subject: "New Order from Website",
     text: message,
   });

@@ -3,10 +3,12 @@ import { NextResponse } from 'next/server';
 
 export const revalidate = 10;
 
+const DELIVERY_FEE = 5;
+
 export async function POST(request) {
     try {
         const body = await request.json();
-        const { inputs, items, total, delivery, code } = body;
+        const { inputs, items, total, code } = body;
 
         const client = await clientPromise;
         const db = client.db('test'); // Replace with your database name
@@ -26,7 +28,7 @@ export async function POST(request) {
             userInfo: items,
             cartItems: inputs,
             total: total,
-            delivery: delivery + "",
+            delivery: DELIVERY_FEE + "",
             code: code,
             date: formattedDate,
         });

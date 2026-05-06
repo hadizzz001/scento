@@ -2,6 +2,8 @@
 import { useCart } from '../app/context/CartContext';
 import { useState } from 'react';
 
+const DELIVERY_FEE = 5;
+
 const WhatsAppButton = ({ inputs, items, total, delivery, code }) => {
   const { cart, removeFromCart, updateQuantity, clearCart, isModalOpen, toggleModal, subtotal } = useCart();
   const [error, setError] = useState(null);
@@ -54,7 +56,7 @@ const WhatsAppButton = ({ inputs, items, total, delivery, code }) => {
       const orderResponse = await fetch("/api/sendOrder", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, inputs, total, delivery, code }),
+        body: JSON.stringify({ items, inputs, total, delivery: DELIVERY_FEE, code }),
       });
 
       if (!orderResponse.ok) {
@@ -69,7 +71,7 @@ const WhatsAppButton = ({ inputs, items, total, delivery, code }) => {
           items,
           inputs,
           subtotal,
-          delivery,
+          delivery: DELIVERY_FEE,
           total,
         }),
       });
@@ -95,7 +97,7 @@ const WhatsAppButton = ({ inputs, items, total, delivery, code }) => {
       return;
     }
 
-    const url = createWhatsAppURL(inputs, items, total, delivery, code, subtotal);
+    const url = createWhatsAppURL(inputs, items, total, DELIVERY_FEE, code, subtotal);
     window.open(url, '_blank');
     createOrder();
     clearCart();

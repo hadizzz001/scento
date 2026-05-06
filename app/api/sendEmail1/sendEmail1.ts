@@ -12,7 +12,7 @@ export const sendEmail1 = async (formData: FormData) => {
      
         resend.emails.send({
     from: "info@scentodiitalia.com",
-    to: "shadikbb@hotmail.com", 
+    to: "info@scentodiitalia.com", 
             subject: "New message from your website customer",
             text: "Name: " + name + "\n" + "Message: " + message,
         })

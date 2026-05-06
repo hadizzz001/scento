@@ -32,7 +32,7 @@ export default function OfferHeadline() {
         </SwiperSlide>
         <SwiperSlide>
           <div style={{ textAlign: "center" }}>
-            Free Shipping on all orders above $50
+            Delivery charge is $5 on all orders
           </div>
         </SwiperSlide>
       </Swiper>
