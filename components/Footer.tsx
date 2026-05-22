@@ -287,6 +287,15 @@ const Footer = () => {
                             </li>
                             <li>
                                 <a
+                                    href="/career"
+                                    data-auto-id="true"
+                                    id="page-footer-customer-care-career-1"
+                                >
+                                    Career
+                                </a>
+                            </li>
+                            <li>
+                                <a
                                     href="/term"
                                     data-auto-id="true"
                                     id="page-footer-customer-care-terms-conditions-1"
