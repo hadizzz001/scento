@@ -6,8 +6,8 @@ const MyCarousel = () => {
   return (
     <div className="relative w-full h-screen overflow-hidden">
       {/* Video Background */}
-      {/* vid.mp4 is encoded with the index at the start (faststart), so it plays while
-          still downloading; the poster is its first frame and shows until then */}
+      {/* compressed copy of vid.mp4, encoded with the index at the start (faststart) so it
+          plays while still downloading; the poster is its first frame and shows until then */}
       <video
         className="absolute top-0 left-0 w-full h-full object-cover"
         autoPlay
@@ -15,9 +15,9 @@ const MyCarousel = () => {
         muted
         playsInline
         preload="auto"
-        poster="/vid-poster.webp"
+        poster="https://res.cloudinary.com/dciku5di2/image/upload/v1790866057/poster_q70_kih80q.webp"
       >
-        <source src="/vid.mp4" type="video/mp4" />
+        <source src="https://res.cloudinary.com/dciku5di2/video/upload/v1790866062/h264_crf28_jsduf9.mp4" type="video/mp4" />
         Your browser does not support the video tag.
       </video>
 

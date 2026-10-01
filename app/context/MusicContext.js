@@ -53,8 +53,9 @@ export function MusicProvider({ children }) {
   return (
     <MusicContext.Provider value={{ isPlaying, isMobile, toggleMusic }}>
       {children}
-      {/* preload="none": the track is only downloaded once it actually starts playing */}
-      <audio ref={audioRef} src="/background.mp3" loop preload="none" />
+      {/* compressed copy of background.mp3 on Cloudinary; preload="none": the track is
+          only downloaded once it actually starts playing */}
+      <audio ref={audioRef} src="https://res.cloudinary.com/dciku5di2/video/upload/v1790866368/music_v6_h1sifu.mp3" loop preload="none" />
     </MusicContext.Provider>
   );
 }
