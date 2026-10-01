@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const Upload = ({ onFilesUpload, accept = "image/*,video/*", label = "Upload Images", maxFiles = 12 }) => {
+const Upload = ({ onFilesUpload }) => {
   const [media, setMedia] = useState([]); // Array of uploaded file URLs
   const [loading, setLoading] = useState(false);
 
@@ -12,10 +12,10 @@ const handleFilesChange = async (event) => {
 
   const totalSelected = files.length;
   const totalAlreadyUploaded = media.length;
-  const maxAllowed = maxFiles;
+  const maxAllowed = 12;
 
   if (totalAlreadyUploaded >= maxAllowed) {
-    alert(`You can only upload a maximum of ${maxAllowed} files.`);
+    alert("You can only upload a maximum of 12 files.");
     return;
   }
 
@@ -62,8 +62,8 @@ const handleFilesChange = async (event) => {
 
   return (
     <div className="mb-4">
-      <label className="block mb-1 font-bold">{label}</label>
-      <input type="file" multiple accept={accept} onChange={handleFilesChange} className="border p-2 w-full" />
+      <label className="block mb-1 font-bold">Upload Images</label>
+      <input type="file" multiple accept="image/*,video/*" onChange={handleFilesChange} className="border p-2 w-full" />
       {loading && <p>Uploading...</p>}
       <div className="mt-2 flex flex-wrap gap-2">
         {media.map((fileUrl, index) => (
