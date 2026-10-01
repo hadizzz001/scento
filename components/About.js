@@ -73,6 +73,8 @@ export default function Home() {
             <img
               src="https://res.cloudinary.com/dciku5di2/image/upload/v1753876862/il_570xN.424794574_k1u5_hmxyzv.webp"
               alt="Company"
+              loading="lazy"
+              decoding="async"
               style={{ maxWidth: "100%", height: "auto", borderRadius: "8px" }}
             />
           </motion.div>

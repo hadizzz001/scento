@@ -9,7 +9,7 @@
    margin: 0;
    padding: 0;
    box-sizing: border-box;
-   font-family: "Special Elite", system-ui;
+   font-family: var(--font-special-elite), system-ui;
    border-color: transparent !important;
  }
 
@@ -71,7 +71,7 @@
    -webkit-border-radius: 12px;
    -moz-border-radius: 12px;
    border-radius: 12px;
-   font-family: "Special Elite", system-ui;
+   font-family: var(--font-special-elite), system-ui;
  }
 
 
@@ -140,7 +140,7 @@
 
 
  .klaviyo_submit_button {
-   font-family: "Special Elite", system-ui;
+   font-family: var(--font-special-elite), system-ui;
    font-size: 12px;
    font-weight: 700;
    background: #3d3d3a;
@@ -439,7 +439,7 @@
  .h4,
  .h5,
  .h6 {
-   font-family: 'Special Elite', system-ui !important;
+   font-family: var(--font-special-elite), system-ui !important;
    font-weight: 700 !important;
    font-style: normal !important;
    text-transform: uppercase !important;
@@ -884,7 +884,7 @@
 
 
  body {
-   font-family: 'Special Elite', system-ui !important;
+   font-family: var(--font-special-elite), system-ui !important;
  }
 
 
@@ -1109,7 +1109,7 @@
  }
 
  .gothic {
-   font-family: 'Special Elite', system-ui !important;
+   font-family: var(--font-special-elite), system-ui !important;
    font-weight: 400 !important;
    font-style: normal !important;
    text-transform: uppercase !important;
@@ -1119,7 +1119,7 @@
  }
 
  .myButton {
-   font-family: 'Special Elite', system-ui !important;
+   font-family: var(--font-special-elite), system-ui !important;
    background-color: #3d3d3d !important;
    padding: 18px 28px !important;
    color: white !important;
@@ -1154,20 +1154,20 @@
  .secP {
    color: #666666;
    font-size: 14px;
-   font-family: 'Special Elite', system-ui !important;
+   font-family: var(--font-special-elite), system-ui !important;
  }
 
 
  .secP2 {
    color: #fff;
    font-size: 14px;
-   font-family: 'Special Elite', system-ui !important;
+   font-family: var(--font-special-elite), system-ui !important;
  }
 
  .secP3 {
    color: #fff;
    font-size: 16px;
-   font-family: 'Special Elite', system-ui !important;
+   font-family: var(--font-special-elite), system-ui !important;
    text-transform: uppercase !important;
  }
 
@@ -1191,7 +1191,7 @@
 
 
  .myButton1 {
-   font-family: 'Special Elite', system-ui !important;
+   font-family: var(--font-special-elite), system-ui !important;
    background-color: transparent !important;
    padding: 18px 28px !important;
    color: white !important;
@@ -1213,7 +1213,7 @@
 
 
  .myButton2 {
-   font-family: 'Special Elite', system-ui !important;
+   font-family: var(--font-special-elite), system-ui !important;
    background-color: transparent !important;
    color: white !important;
    font-size: 14px !important;
@@ -1254,7 +1254,7 @@
 
 
  .myntit {
-   font-family: 'Special Elite', system-ui !important;
+   font-family: var(--font-special-elite), system-ui !important;
    font-weight: bolder !important;
    font-style: normal !important;
    text-transform: uppercase !important;
@@ -1286,7 +1286,7 @@
 
 
  .myPrice {
-   font-family: 'Special Elite', system-ui !important;
+   font-family: var(--font-special-elite), system-ui !important;
    font-weight: 400 !important;
    font-style: normal !important;
    color: #000 !important;
@@ -1294,7 +1294,7 @@
  }
 
  .myPrice1 {
-   font-family: 'Special Elite', system-ui !important;
+   font-family: var(--font-special-elite), system-ui !important;
    font-weight: bolder !important;
    font-style: normal !important;
    color: #000 !important;
@@ -1338,7 +1338,7 @@
  #footId1>ul>li>a,
  #footId2>ul>li>a {
    font-size: 14.5px !important;
-   font-family: 'Special Elite', system-ui !important;
+   font-family: var(--font-special-elite), system-ui !important;
    font-weight: 400 !important;
  }
 
@@ -1353,7 +1353,7 @@
    font-size: 11px !important;
    font-weight: 400 !important;
    color: #9b9798 !important;
-   font-family: 'Special Elite', system-ui !important;
+   font-family: var(--font-special-elite), system-ui !important;
  }
 
 
@@ -1376,7 +1376,7 @@
 
 
  .MiniCart_Cart_Heading {
-   font-family: 'Special Elite', system-ui;
+   font-family: var(--font-special-elite), system-ui;
    -webkit-font-smoothing: antialiased;
    line-height: 30px;
    font-size: 12px;
@@ -1398,7 +1398,7 @@
    right: 0;
    padding: 20px 25px;
    border: none;
-   font-family: 'Special Elite', system-ui;
+   font-family: var(--font-special-elite), system-ui;
    font-weight: 700;
    font-size: 12px;
    line-height: 15px;
@@ -1619,3 +1619,73 @@ nav a{
 
 
  
+/* Brand splash (components/GifLoader.js): fades out by itself, without waiting for
+   JavaScript. layout.tsx sets data-splash="off" after the first page of a visit. */
+.site-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fff;
+  animation: site-splash-out 0.3s ease-in 0.8s forwards;
+}
+
+.site-splash img {
+  width: 6rem;
+  height: 6rem;
+  object-fit: contain;
+  animation: site-splash-fade 0.9s ease-in-out forwards;
+}
+
+html[data-splash="off"] .site-splash {
+  display: none;
+}
+
+@keyframes site-splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes site-splash-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Announcement bar (components/Offer.js): slides to the next message every 3s, like the
+   previous Swiper version. The track ends with a copy of the first message so the loop is seamless. */
+.offer-ticker {
+  overflow: hidden;
+}
+
+.offer-ticker__track {
+  display: flex;
+  animation: offer-ticker 6.6s ease infinite;
+}
+
+.offer-ticker__track > div {
+  flex: 0 0 100%;
+  text-align: center;
+}
+
+@keyframes offer-ticker {
+  0%, 45.45% {
+    transform: translateX(0);
+  }
+  50%, 95.45% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(-200%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offer-ticker__track {
+    animation-timing-function: steps(1, end);
+  }
+}

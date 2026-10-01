@@ -53,7 +53,8 @@ export function MusicProvider({ children }) {
   return (
     <MusicContext.Provider value={{ isPlaying, isMobile, toggleMusic }}>
       {children}
-      <audio ref={audioRef} src="/background.mp3" loop />
+      {/* preload="none": the track is only downloaded once it actually starts playing */}
+      <audio ref={audioRef} src="/background.mp3" loop preload="none" />
     </MusicContext.Provider>
   );
 }

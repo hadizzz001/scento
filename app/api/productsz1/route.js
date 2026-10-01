@@ -37,8 +37,11 @@ export async function GET(req) {
       }
     }
 
-    const total = await collection.countDocuments(query);
-    const data = await collection.find(query).skip(skip).limit(limit).toArray();
+    // run both queries at once instead of one after the other
+    const [total, data] = await Promise.all([
+      collection.countDocuments(query),
+      collection.find(query).skip(skip).limit(limit).toArray(),
+    ]);
 
     return NextResponse.json({
       currentPage: page,

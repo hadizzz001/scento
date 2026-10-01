@@ -1,6 +1,7 @@
 "use client";
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import Pagination from "../../components/Pagination";
+import { cldUrl, cldSrcSet } from "../lib/cloudinary";
 
 
 
@@ -9,23 +10,56 @@ const Body = () => {
   const [allTemp, setTemp] = useState()
   const [isActive1, setIsActive1] = useState(true);
   const [checkboxesData, setCheckboxesData] = useState([]);
-  const [checkedCategories, setCheckedCategories] = useState([]); // Store selected category IDs 
-  const [page, setPage] = useState(1);
+  const [checkedCategories, setCheckedCategories] = useState([]); // Store selected category IDs
+  const [page, setPage] = useState(null); // null until restored from the URL
   const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const gridRef = useRef(null);
 
-  const fetchProducts = async (pageNum = 1) => {
+  // Restore page/filters from the URL so reloads and the back button keep the position
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const categories = params.getAll('category');
+    if (categories.length) setCheckedCategories(categories);
+    setPage(Math.max(parseInt(params.get('page')) || 1, 1));
+  }, []);
+
+  useEffect(() => {
+    if (page === null) return;
+
     const params = new URLSearchParams();
-
-    params.append('page', pageNum);
+    params.append('page', page);
     params.append('limit', 10);
-
     checkedCategories.forEach(cat => params.append('category', cat));
 
-    const res = await fetch(`/api/productsz?${params.toString()}`);
-    const data = await res.json();
+    const urlParams = new URLSearchParams();
+    checkedCategories.forEach(cat => urlParams.append('category', cat));
+    if (page > 1) urlParams.set('page', page);
+    const query = urlParams.toString();
+    if (window.location.search !== (query ? `?${query}` : '')) {
+      window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname);
+    }
 
-    setTemp(data.products);
-    setTotalPages(data.totalPages);
+    // ignore responses that arrive after a newer page was requested
+    let ignore = false;
+    setLoading(true);
+    fetch(`/api/productsz?${params.toString()}`)
+      .then(res => res.json())
+      .then(data => {
+        if (ignore) return;
+        if (data.totalPages && page > data.totalPages) return setPage(data.totalPages);
+        setTemp(data.products);
+        setTotalPages(data.totalPages);
+      })
+      .catch(error => console.error("Error fetching products:", error))
+      .finally(() => { if (!ignore) setLoading(false); });
+
+    return () => { ignore = true; };
+  }, [checkedCategories, page]);
+
+  const changePage = (p) => {
+    setPage(p);
+    gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
 
@@ -87,27 +121,6 @@ const Body = () => {
 
 
 
-
-
-  useEffect(() => {
-    fetchCategories();
-  }, []);
-
-  useEffect(() => {
-    fetchProducts(page);
-  }, [checkedCategories, page]);
-
-
-
-  const fetchCategories = async () => {
-    try {
-      const response = await fetch("/api/category");
-      const data = await response.json();
-      setCheckboxesData(data);
-    } catch (error) {
-      console.error("Error fetching categories:", error);
-    }
-  };
 
 
   const handleCheckboxChange = (categoryId) => {
@@ -257,8 +270,10 @@ const Body = () => {
 
             <div className="br_@container">
               <div
-                className="br_group/tile-grid br_grid br_grid-flow-dense br_gap-1 br_py-1 br_grid-cols-2 sm:br_grid-cols-[repeat(auto-fill,minmax(250px,1fr))] sm:br_px-1 lg:br_grid-cols-[repeat(auto-fill,minmax(285px,1fr))] supports-[container-type]:sm:br_grid-cols-2 supports-[container-type]:sm:@[640px]:br_grid-cols-[repeat(auto-fill,minmax(250px,1fr))] supports-[container-type]:lg:@[1024px]:br_grid-cols-[repeat(auto-fill,minmax(285px,1fr))]"
-
+                ref={gridRef}
+                aria-busy={loading}
+                className="br_group/tile-grid br_grid br_grid-flow-dense br_gap-1 br_py-1 br_grid-cols-2 sm:br_grid-cols-[repeat(auto-fill,minmax(250px,1fr))] sm:br_px-1 lg:br_grid-cols-[repeat(auto-fill,minmax(285px,1fr))] supports-[container-type]:sm:br_grid-cols-2 supports-[container-type]:sm:@[640px]:br_grid-cols-[repeat(auto-fill,minmax(250px,1fr))] supports-[container-type]:lg:@[1024px]:br_grid-cols-[repeat(auto-fill,minmax(285px,1fr))] scroll-mt-[190px] md:scroll-mt-[140px] transition-opacity duration-200"
+                style={{ opacity: loading && allTemp ? 0.5 : 1 }}
               >
 
 
@@ -277,12 +292,16 @@ const Body = () => {
 
     return (
       <a className="mb-5" key={item._id} href={`/product?id=${item._id}`}>
-        <motion.div className="myTable">
+        <div className="myTable">
           {/* 1st Row - Square Image */}
           <div className="w-full aspect-square overflow-hidden relative ">
             <img
-              src={item.img[0]}
+              src={cldUrl(item.img?.[0], 600)}
+              srcSet={cldSrcSet(item.img?.[0], [300, 450, 600, 800])}
+              sizes="(min-width: 768px) 370px, 50vw"
               alt={item.title}
+              loading={index < 4 ? "eager" : "lazy"}
+              decoding="async"
               className="w-full h-full object-cover"
             />
             {(
@@ -303,7 +322,7 @@ const Body = () => {
 
           {/* 3rd Row - Description & Category */}
           <div className="myRow px-2">
-            <p className="myP1">{shortDesc}</p>
+            <p className="myP1 [overflow-wrap:anywhere]">{shortDesc}</p>
             <p className="myP1">{item.category}</p>
           </div>
 
@@ -330,7 +349,7 @@ const Body = () => {
                 : `$${item.discount}`}
             </span>
           </div>
-        </motion.div>
+        </div>
       </a>
     );
   })
@@ -360,37 +379,7 @@ const Body = () => {
 
 
 
-              <div className="mt-4 mb-4 flex justify-center items-center space-x-4">
-                <button
-                  onClick={() => setPage(p => Math.max(p - 1, 1))}
-                  disabled={page === 1}
-                  className="px-4 py-2 rounded disabled:opacity-50 myGray text-3xl"
-                  style={{ color: '#999' }}
-                >
-                  &#8592;
-                </button>
-
-                <span
-                  className="flex items-center justify-center text-white text-[11px]"
-                  style={{
-                    width: '30px',
-                    height: '30px',
-                    backgroundColor: '#1f1a17',
-                    borderRadius: '50%',
-                  }}
-                >
-                  {page}
-                </span>
-
-                <button
-                  onClick={() => setPage(p => Math.min(p + 1, totalPages))}
-                  disabled={page === totalPages}
-                  className="px-4 py-2 rounded disabled:opacity-50 myGray text-3xl"
-                  style={{ color: '#999' }}
-                >
-                  &#8594;
-                </button>
-              </div>
+              <Pagination page={page} totalPages={totalPages} onChange={changePage} />
 
 
             </div>

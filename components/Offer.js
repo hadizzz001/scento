@@ -1,9 +1,7 @@
 import React from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/css";
-import "swiper/css/autoplay";
-import { Autoplay } from "swiper/modules";
 
+// The slide animation is plain CSS (.offer-ticker in globals.css), so this bar
+// doesn't load the Swiper library on every page.
 export default function OfferHeadline() {
   return (
     <div
@@ -18,24 +16,13 @@ export default function OfferHeadline() {
         zIndex: 99999999,
       }}
     >
-      <Swiper
-        modules={[Autoplay]}
-        spaceBetween={0}
-        slidesPerView={1}
-        autoplay={{ delay: 3000, disableOnInteraction: false }}
-        loop={true}
-      >
-        <SwiperSlide>
-          <div style={{ textAlign: "center" }}>
-            Worldwide shipping!
-          </div>
-        </SwiperSlide>
-        <SwiperSlide>
-          <div style={{ textAlign: "center" }}>
-            Delivery charge is $5 on all orders
-          </div>
-        </SwiperSlide>
-      </Swiper>
+      <div className="offer-ticker">
+        <div className="offer-ticker__track">
+          <div>Worldwide shipping!</div>
+          <div>Delivery charge is $5 on all orders</div>
+          <div aria-hidden="true">Worldwide shipping!</div>
+        </div>
+      </div>
     </div>
   );
 }

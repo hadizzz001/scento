@@ -108,6 +108,8 @@ export default function Home() {
                 <img
                   src={section.image}
                   alt={section.title}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  decoding="async"
                   style={{
                     maxWidth: "100%",
                     height: "auto",

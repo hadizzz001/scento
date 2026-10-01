@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import { cldUrl, cldSrcSet } from "../app/lib/cloudinary";
 
 const ResponsiveVideo = () => {
   const router = useRouter();
@@ -31,7 +32,18 @@ const ResponsiveVideo = () => {
         </video>
       );
     }
-    return <img className="pic-bubble" src={category.img?.[0]} alt={category.name} />;
+    // ~670px wide on desktop (600px box, object-fit: cover), full width on mobile
+    return (
+      <img
+        className="pic-bubble"
+        src={cldUrl(category.img?.[0], 768)}
+        srcSet={cldSrcSet(category.img?.[0], [480, 768, 1024])}
+        sizes="(min-width: 769px) 670px, 100vw"
+        alt={category.name}
+        loading="lazy"
+        decoding="async"
+      />
+    );
   };
 
   const getCatValue = (index) => {

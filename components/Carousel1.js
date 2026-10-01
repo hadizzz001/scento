@@ -16,6 +16,8 @@ const MyCarousel = () => {
         <img
           src="https://res.cloudinary.com/dciku5di2/image/upload/v1753889591/wall_lzsvzo.webp"
           alt="Sunny-Day Sale Background"
+          loading="lazy"
+          decoding="async"
           className="absolute top-0 left-0 w-full h-full object-cover"
         />
       </picture>

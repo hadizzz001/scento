@@ -87,6 +87,8 @@ const ReviewsSwiper = () => {
             <img
               src={review.image}
               alt={review.name}
+              loading="lazy"
+              decoding="async"
               className="w-16 h-16 mx-auto rounded-full mb-3"
             />
             <h3 className="font-semibold text-lg myGray">{review.name}</h3>

@@ -5,7 +5,7 @@ import './custom.css'
 import './bootstrap.min.css'
 import './bs-select.css'
 import './slick.css'
-import { useSearchParams } from 'next/navigation'
+import { Special_Elite } from 'next/font/google'
 import { CartProvider } from './context/CartContext';
 import { BooleanProvider } from './context/CartBoolContext'; 
 import GifLoader from '../components/GifLoader'
@@ -16,11 +16,20 @@ import { GoogleAnalytics } from '@next/third-parties/google'
 import { MusicProvider } from "./context/MusicContext";
 
 
+// Self-hosted at build time: no render-blocking request to Google Fonts.
+// globals.css uses it through var(--font-special-elite).
+const specialElite = Special_Elite({
+  weight: '400',
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-special-elite',
+})
+
+// The splash (GifLoader) plays on the first page of a visit only.
+const splashOncePerSession =
+  "try{if(sessionStorage.getItem('sdi-splash'))document.documentElement.setAttribute('data-splash','off');else sessionStorage.setItem('sdi-splash','1')}catch(e){}"
 
 
- 
-
- 
 
 export default function RootLayout({
   children
@@ -31,8 +40,11 @@ export default function RootLayout({
  
 
   return (
-    <html className="no-js no-touch supports-no-cookies" lang="en"> 
-    <>
+    <html className={`no-js no-touch supports-no-cookies ${specialElite.variable}`} lang="en" suppressHydrationWarning>
+    {/* a real <head>: <script>/<link rel="stylesheet"> directly under <html> broke hydration,
+        making React re-render every page from scratch in the browser */}
+    <head>
+  <script dangerouslySetInnerHTML={{ __html: splashOncePerSession }} />
   <meta content="text/html; charset=utf-8" httpEquiv="Content-Type" />
   <meta content="en" httpEquiv="Content-Language" />
   <meta content="IE=edge" httpEquiv="X-UA-Compatible" />
@@ -77,57 +89,30 @@ export default function RootLayout({
     sizes="180x180"
   />
   <link
-    href="https://res.cloudinary.com/dciku5di2/image/upload/v1753718560/94b6bc93-0c59-4c46-adc0-520d3918adae_zsrbvx.jpg"
+    href="https://res.cloudinary.com/dciku5di2/image/upload/f_png,c_limit,w_64/v1753718560/94b6bc93-0c59-4c46-adc0-520d3918adae_zsrbvx.jpg"
     rel="icon"
-    sizes="32x32" 
+    sizes="32x32"
   />
   <link
-    href="https://res.cloudinary.com/dciku5di2/image/upload/v1753718560/94b6bc93-0c59-4c46-adc0-520d3918adae_zsrbvx.jpg"
+    href="https://res.cloudinary.com/dciku5di2/image/upload/f_png,c_limit,w_32/v1753718560/94b6bc93-0c59-4c46-adc0-520d3918adae_zsrbvx.jpg"
     rel="icon"
-    sizes="16x16" 
-  /> 
- 
+    sizes="16x16"
+  />
+
   <meta content="#ffffff" name="msapplication-TileColor" />
   <meta content="#ffffff" name="theme-color" />
-  <link href="https://assets.bellroy.com" rel="preconnect" />
-  <link href="https://bellroy.imgix.net" rel="preconnect" /> 
-  
+  {/* every image on the site is served from Cloudinary */}
+  <link href="https://res.cloudinary.com" rel="preconnect" />
 
- 
- 
-
-
-
-
-
-
-
-
-
-
-  <link
-    href="css/webfonts-3e3c2400.css"
-    rel="preload"
-    as="style"
-  />
   <link
     rel="stylesheet"
-    href="css/webfonts-3e3c2400.css"
-    media="print" 
-  />
-  <link
-    rel="stylesheet"
-    href="css/style-4109db2b.css"
+    href="/css/style-4109db2b.css"
   />
 
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" />
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet"/>
-                
 
- 
-  
-</>
+
+
+</head>
 
       <body>
  <MusicProvider> 

@@ -10,6 +10,7 @@ import autoTable from 'jspdf-autotable';
 import axios from 'axios';
 import intlTelInput from 'intl-tel-input';
 import 'intl-tel-input/build/css/intlTelInput.css';
+import { cldUrl } from '../lib/cloudinary';
 
 
 const DELIVERY_FEE = 5;
@@ -476,7 +477,7 @@ useEffect(() => {
                                         <span className="wfacp-pro-count">{localQuantities[obj._id]}</span>
                                       </div>
                                     </div>
-                                    <img src={obj.img[0]} width={50} height={50} alt={obj.title} />
+                                    <img src={cldUrl(obj.img[0], 200)} width={50} height={50} alt={obj.title} />
                                   </div>
                                 </div>
 
@@ -1144,7 +1145,7 @@ useEffect(() => {
                                                                   <span className="wfacp-pro-count">{localQuantities[obj._id]}</span>
                                                                 </div>
                                                               </div>
-                                                              <img src={"" + obj.img[0]}
+                                                              <img src={cldUrl("" + obj.img[0], 200)}
                                                                 width={100}
                                                                 height={100}
                                                               />{" "}

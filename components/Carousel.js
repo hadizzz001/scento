@@ -6,14 +6,18 @@ const MyCarousel = () => {
   return (
     <div className="relative w-full h-screen overflow-hidden">
       {/* Video Background */}
+      {/* vid.mp4 is encoded with the index at the start (faststart), so it plays while
+          still downloading; the poster is its first frame and shows until then */}
       <video
         className="absolute top-0 left-0 w-full h-full object-cover"
         autoPlay
         loop
         muted
         playsInline
+        preload="auto"
+        poster="/vid-poster.webp"
       >
-        <source src="vid.mp4" type="video/mp4" />
+        <source src="/vid.mp4" type="video/mp4" />
         Your browser does not support the video tag.
       </video>
 

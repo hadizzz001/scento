@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Cart from "../components/Cart"
 import { useBooleanValue } from '../app/context/CartBoolContext';
 import { useCart } from '../app/context/CartContext';
+import { cldUrl } from '../app/lib/cloudinary';
 import {
   Menu,
   X,
@@ -64,7 +65,7 @@ export default function NavBar() {
           <div className="absolute left-1/2 -translate-x-1/2 sm:static sm:translate-x-0 flex justify-center sm:justify-start items-center flex-1 sm:flex-none">
             <a href="/">
               <img
-                src="https://res.cloudinary.com/dciku5di2/image/upload/v1753716404/logo_hwwyis.webp"
+                src={cldUrl("https://res.cloudinary.com/dciku5di2/image/upload/v1753716404/logo_hwwyis.webp", 300)}
                 alt="Logo"
                 className="h-24"
                 style={{ maxHeight: '80px' }}

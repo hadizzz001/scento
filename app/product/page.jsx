@@ -11,6 +11,7 @@ import OutOfStockComponent from '../../components/OutOfStockComponent';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay } from 'swiper/modules';
 import 'swiper/css';
+import { cldUrl, cldSrcSet } from '../lib/cloudinary';
 
 const Page = () => {
   const [translateXValue, setTranslateXValue] = useState(0);
@@ -212,7 +213,12 @@ const Page = () => {
                                   <div>
                                     <div className="HtmlProductInfiniteGallery__Slides_Slide">
                                       <div className="Slide Slide--image">
-                                        <img src={"" + item} style={{ maxWidth: "100%", height: "auto" }} />
+                                        <img
+                                          src={cldUrl("" + item, 960)}
+                                          srcSet={cldSrcSet("" + item, [640, 960, 1280])}
+                                          sizes="(min-width: 1200px) 754px, (min-width: 980px) 592px, 100vw"
+                                          style={{ maxWidth: "100%", height: "auto" }}
+                                        />
                                       </div>
                                     </div>
                                   </div>
@@ -230,7 +236,7 @@ const Page = () => {
                         {imgs && imgs?.length > 0 ? (
                           imgs.map((item, idx) => (
                             <button onClick={() => handleClick(idx)} className="Thumbnail Thumbnail--image">
-                              <img src={"" + item} />
+                              <img src={cldUrl("" + item, 200)} />
                             </button>
                           ))
                         ) : (

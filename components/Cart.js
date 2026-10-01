@@ -1,17 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useCart } from '../app/context/CartContext';
 import { useBooleanValue } from '../app/context/CartBoolContext';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay } from 'swiper/modules';
-import 'swiper/css';
-import CarCard5 from '../components/CarCard5';
+import { cldUrl } from '../app/lib/cloudinary';
 
 const Cart = () => {
     const { cart, removeFromCart, quantities, subtotal, addToCart } = useCart();
     const [localQuantities, setLocalQuantities] = useState(quantities);
     const { isBooleanValue, setBooleanValue } = useBooleanValue();
     const [errors, setErrors] = useState({});
-    const [allTemp2, setAllTemps2] = useState();
     const [maxStock, setMaxStock] = useState({}); // Store max stock for each item
 
     const handleRemoveFromCart = (itemId) => {
@@ -40,26 +36,6 @@ const Cart = () => {
             }
         }
     };
-
-
-useEffect(() => {
-  const fetchData = async () => {
-    try {
-      const response = await fetch(`api/products`);
-      const data = await response.json();
-      setAllTemps2(data.slice(0, 5));  // Only keep first 5 items
-    } catch (error) {
-      console.error("Error fetching the description:", error);
-    }
-  };
-
-  fetchData();
-}, []);
-
-
-
-
-
 
 
     useEffect(() => {
@@ -148,7 +124,7 @@ useEffect(() => {
                                         <div key={obj._id}>
                                             <div className="Checkout_Cart_LineItems_LineItem">
                                                 <div className="Checkout_Cart_LineItems_LineItem_Thumb">
-                                                    <img src={obj.img[0]} alt={obj.title} />
+                                                    <img src={cldUrl(obj.img[0], 200)} alt={obj.title} loading="lazy" decoding="async" />
                                                 </div>
                                                 <div className="Checkout_Cart_LineItems_LineItem_Details myGray">
                                                     {obj.title}

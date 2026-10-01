@@ -1,7 +1,7 @@
 "use client";
 
 import { TempProps } from "../types";
-import { motion } from "framer-motion";
+import { cldUrl, cldSrcSet } from "../app/lib/cloudinary";
 
 interface CarCardProps {
   temp: TempProps;
@@ -17,14 +17,18 @@ const shortDesc = description
 
   return (
   <a href={`/product?id=${_id}`} >
-    <motion.div 
+    <div
       className="myTable"
     >
       {/* 1st Row - Image */}
       <div className="w-full h-[200px] overflow-hidden">
         <img
-          src={img}
+          src={cldUrl(img, 450)}
+          srcSet={cldSrcSet(img, [300, 450, 600])}
+          sizes="(min-width: 768px) 280px, 50vw"
           alt={title}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover"
         />
       </div>
@@ -43,7 +47,7 @@ const shortDesc = description
         <span className="line-through text-gray-500 myP2">${price}</span>
         <span className="  myP2">USD ${discount}</span>
       </div>
-    </motion.div>
+    </div>
     </a>
   );
 };
