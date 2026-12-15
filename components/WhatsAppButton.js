@@ -1,107 +1,88 @@
 "use client";
 import { useCart } from '../app/context/CartContext';
 import { useState } from 'react';
+import { isPerTe, PER_TE_MINIMUM } from '../app/lib/perTeList';
+import { money, unitPrice } from '../app/lib/money';
 
 const DELIVERY_FEE = 5;
 
 const WhatsAppButton = ({ inputs, items, total, delivery, code }) => {
-  const { cart, removeFromCart, updateQuantity, clearCart, isModalOpen, toggleModal, subtotal } = useCart();
+  const { clearCart, subtotal } = useCart();
   const [error, setError] = useState(null);
+  const [placing, setPlacing] = useState(false);
 
-
-
-  const createOrder = async () => {
-    try {
-      // 1. Update stock
-      for (const item of items) {
-        const quantityToDecrease = parseInt(item.quantity, 10);
-
-        let url;
-        let body;
-
-        if (item.type === 'single') {
-          url = `/api/stock/${item._id}`;
-          body = { qty: quantityToDecrease };
-        } else if (item.type === 'collection' && item.selectedSize) {
-          url = `/api/stock2/${item._id}`;
-          body = {
-            id: item._id,
-            qty: quantityToDecrease,
-            color: item.selectedColor,
-            size: item.selectedSize
-          };
-        } else {
-          url = `/api/stock1/${item._id}`;
-          body = {
-            id: item._id,
-            color: item.selectedColor,
-            qty: quantityToDecrease
-          };
-        }
-
-        const response = await fetch(url, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        });
-
-        if (!response.ok) {
-          const result = await response.json();
-          throw new Error(result.error || "Failed to update stock");
-        }
-      }
-
-
-      // 2. Save order (optional) 
-      const orderResponse = await fetch("/api/sendOrder", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, inputs, total, delivery: DELIVERY_FEE, code }),
-      });
-
-      if (!orderResponse.ok) {
-        throw new Error("Failed to create order");
-      }
-
-      // 3. Send email via server action (through API)
-      const emailResponse = await fetch("/api/sendEmail3", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items,
-          inputs,
-          subtotal,
-          delivery: DELIVERY_FEE,
-          total,
-        }),
-      });
-
-      if (!emailResponse.ok) {
-        throw new Error("Failed to send email");
-      }
-
-      alert("Order placed successfully!");
-
-    } catch (error) {
-      console.error("Error processing order:", error);
-      alert(error.message || "Something went wrong");
-    }
+  // The staff email must not hold up the customer. keepalive lets it finish even
+  // if this page closes when WhatsApp opens (it allows up to 64 KB; a bigger bag
+  // is sent the normal way).
+  const sendStaffEmail = () => {
+    const body = JSON.stringify({ items, inputs, subtotal, delivery: DELIVERY_FEE, total });
+    const send = (keepalive) =>
+      fetch("/api/sendEmail3", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive });
+    send(true)
+      .catch(() => send(false))
+      .then((res) => { if (!res.ok) console.error("Order email failed:", res.status); })
+      .catch((err) => console.error("Order email failed:", err));
   };
 
-
-
-
   const handleClick = async () => {
+    if (placing) return; // one tap, one order
     if (!validateInputs(inputs)) {
       setError('Please fill the required fields and on the right format.');
       return;
     }
 
-    const url = createWhatsAppURL(inputs, items, total, DELIVERY_FEE, code, subtotal);
-    window.open(url, '_blank');
-    createOrder();
-    clearCart();
+    // A Per Te line must carry the customer's chosen fragrances (at least 3,
+    // one per bottle). A bag saved before the dropdown existed has none.
+    const perTeLine = (items || []).find((it) => isPerTe(it));
+    if (perTeLine) {
+      const n = Array.isArray(perTeLine.perTeChoices) ? perTeLine.perTeChoices.length : 0;
+      if (n < PER_TE_MINIMUM || n !== Number(perTeLine.quantity)) {
+        setError('Please choose your Per Te fragrances: remove Scento Per Te from your bag and add it again from its page.');
+        return;
+      }
+    }
+
+    // Open the WhatsApp tab now, while the tap still counts (phones block tabs
+    // opened later). It goes to WhatsApp only once the order is saved and its
+    // stock is taken, so an order can never be sent for pieces that are gone.
+    const tab = window.open('', '_blank');
+    try { tab && tab.document.write('<p style="font-family:sans-serif;padding:24px">Placing your order…</p>'); } catch (e) {}
+    setPlacing(true);
     setError(null);
+    try {
+      const res = await fetch("/api/sendOrder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items, inputs, total, delivery: DELIVERY_FEE, code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (tab) tab.close();
+        setError(
+          res.status === 409 && Array.isArray(data.short) && data.short.length
+            ? stockMessage(data.short)
+            : 'We could not place your order. Please try again.'
+        );
+        return;
+      }
+
+      const url = createWhatsAppURL(inputs, items, total, DELIVERY_FEE, code, subtotal, data.oid);
+      sendStaffEmail();
+      clearCart();
+      if (tab && !tab.closed) {
+        try { tab.opener = null; } catch (e) {}
+        tab.location.href = url;
+        alert("Order placed successfully!");
+      } else {
+        window.location.href = url; // the browser did not open a tab: go to WhatsApp here
+      }
+    } catch (err) {
+      console.error("Error processing order:", err);
+      if (tab) tab.close();
+      setError('We could not place your order. Please check your connection and try again.');
+    } finally {
+      setPlacing(false);
+    }
   };
 
   const validateInputs = (inputs) => {
@@ -126,8 +107,8 @@ const WhatsAppButton = ({ inputs, items, total, delivery, code }) => {
     <div className='container'>
       {error && <div className='myBB3'>{error}</div>}
       <span className="ProvidersSingleProduct--selected">
-        <button onClick={handleClick} type="button" className="AddToCart HtmlProductAddToCart" style={{ borderRadius: "0" }}  >
-          <span>Order Now!</span>
+        <button onClick={handleClick} type="button" className="AddToCart HtmlProductAddToCart" style={{ borderRadius: "0" }} disabled={placing} aria-busy={placing}>
+          <span>{placing ? 'Placing your order…' : 'Order Now!'}</span>
         </button>
       </span>
     </div>
@@ -136,7 +117,13 @@ const WhatsAppButton = ({ inputs, items, total, delivery, code }) => {
 
 export default WhatsAppButton;
 
-const createWhatsAppURL = (inputs, items, total, delivery, code, subtotal) => {
+// "Lattafa: only 1 left · Dior Sauvage: sold out"
+const stockMessage = (short) =>
+  'Sorry, someone just ordered some of these: ' +
+  short.map((s) => `${s.title || 'an item'}: ${s.left > 0 ? `only ${s.left} left` : 'sold out'}`).join(' · ') +
+  '. Please update your bag, then order again.';
+
+const createWhatsAppURL = (inputs, items, total, delivery, code, subtotal, oid) => {
   const { country, city, apt, address, fname, lname, phone, email } = inputs;
  
 
@@ -153,16 +140,13 @@ const createWhatsAppURL = (inputs, items, total, delivery, code, subtotal) => {
     Apt-floor: ${apt}
 
 
-    *Order Details:*
+    *Order Details:*${oid ? ` (order #${oid})` : ''}
     ${items.map((item, index) => `
       Item ${index + 1}:
       - Name: ${item.title} 
-      - Quantity: ${item.quantity}
-      - Price: $${(() => {
-      const colorObj = item.color?.find(c => c.color === item.selectedColor);
-      const sizeObj = colorObj?.sizes?.find(s => s.size === item.selectedSize);
-      return sizeObj?.price ?? item.discount;
-    })()}
+      - Quantity: ${item.quantity}${Array.isArray(item.perTeChoices) && item.perTeChoices.length ? `
+      - Fragrances: ${item.perTeChoices.join(', ')}` : ''}
+      - Price: $${money(unitPrice(item))}
 
       - Color: ${item.selectedColor}
       - Size: ${item.selectedSize}

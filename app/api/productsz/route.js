@@ -1,3 +1,4 @@
+import { toPublic } from '../../lib/internalCodes';
 import clientPromise from '../../lib/mongodb';
 import { NextResponse } from 'next/server';
 
@@ -40,7 +41,7 @@ export async function GET(req) {
       currentPage: page,
       totalPages: Math.ceil(total / limit),
       totalItems: total,
-      products: data,
+      products: toPublic(data),
     });
 
   } catch (error) {

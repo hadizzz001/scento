@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useReducer, useState } from "react";
+import { lineTotal, roundCents } from "../lib/money";
 
 const CartContext = createContext();
 
@@ -76,25 +77,10 @@ const CartProvider = ({ children }) => {
   }, [selectedSizes]);
 
 useEffect(() => {
-  const newSubtotal = cart.reduce((acc, item) => {
-    const quantity = quantities[item._id] || 1;
+  // Each line rounded to the cent, then the sum (6.60 × 3 = 19.80, not 19.799999999999997).
+  const newSubtotal = cart.reduce((acc, item) => acc + lineTotal(item, quantities[item._id] || 1), 0);
 
-    let price = item.discount; // Default fallback
-
-    if (item.selectedColor && item.selectedSize && Array.isArray(item.color)) {
-      const colorMatch = item.color.find(c => c.color === item.selectedColor);
-      if (colorMatch && Array.isArray(colorMatch.sizes)) {
-        const sizeMatch = colorMatch.sizes.find(s => s.size === item.selectedSize);
-        if (sizeMatch) {
-          price = sizeMatch.price;
-        }
-      }
-    }
-
-    return acc + price * quantity;
-  }, 0);
-
-  setSubtotal(newSubtotal);
+  setSubtotal(roundCents(newSubtotal));
 }, [quantities, cart]);
 
 

@@ -1,3 +1,4 @@
+import { toPublicOrder } from '../../../lib/internalCodes';
 import clientPromise from '../../../lib/mongodb'; // Adjust path as needed
 import { NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb'; // Import ObjectId for converting id strings
@@ -17,7 +18,7 @@ export async function GET(request, { params }) {
     const data = await collection.find({ _id: new ObjectId(id) }).toArray(); 
     
 
-    return NextResponse.json(data); // Return data as JSON
+    return NextResponse.json(data.map(toPublicOrder)); // Return data as JSON
   } catch (error) {
     console.error('Error fetching data from MongoDB:', error);
     return NextResponse.json({ error: 'Failed to fetch data' }, { status: 500 });

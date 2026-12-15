@@ -1,41 +1,73 @@
 import clientPromise from '../../lib/mongodb'; // Adjust path as needed
 import { NextResponse } from 'next/server';
+import { addSkus } from '../../lib/addSkus';
+import { addPerTeCodes } from '../../lib/addPerTeCodes';
+import { giveBack, takeStock } from '../../lib/stock';
 
 export const revalidate = 10;
 
 const DELIVERY_FEE = 5;
 
+// Places a website order. The stock is taken first, on the server, from the one
+// stock shared with the SCENTO ONE sales portal: if another customer or a sales
+// rep took the last pieces a moment ago, nothing is saved and the customer is
+// told what is left (409). The browser opens WhatsApp only after this succeeds.
 export async function POST(request) {
+    let db;
+    let taken = [];
     try {
         const body = await request.json();
         const { inputs, items, total, code } = body;
+        if (!Array.isArray(items) || items.length === 0 || items.length > 100) {
+            return NextResponse.json({ error: 'Your bag is empty' }, { status: 400 });
+        }
 
         const client = await clientPromise;
-        const db = client.db('test'); // Replace with your database name
+        db = client.db('test'); // Replace with your database name
         const collection = db.collection('Order'); // Replace with your collection name
 
-        // Get the next oid
-        const lastOrder = await collection.find().sort({ oid: -1 }).limit(1).toArray();
-        const nextOid = lastOrder.length > 0 ? lastOrder[0].oid + 1 : 1000;
+        const stock = await takeStock(db, items);
+        if (!stock.ok && stock.busy) {
+            return NextResponse.json({ error: 'Busy, please try again' }, { status: 503 });
+        }
+        if (!stock.ok) {
+            return NextResponse.json({ error: 'Not enough stock', short: stock.short }, { status: 409 });
+        }
+        taken = stock.taken;
 
         // Format current date
         const currentDate = new Date();
         const formattedDate = `${currentDate.getDate()}/${currentDate.toLocaleString('default', { month: 'long' })}/${currentDate.getFullYear()}`;
 
-        // Insert the new order
-        const result = await collection.insertOne({
-            oid: nextOid, // 👈 Add oid here
-            userInfo: items,
-            cartItems: inputs,
-            total: total,
-            delivery: DELIVERY_FEE + "",
-            code: code,
-            date: formattedDate,
-        });
+        // Look up each item's SDI code on the server (customers never send or see it)
+        const staffItems = addPerTeCodes(await addSkus(db, items));
 
-        return NextResponse.json({ success: true, insertedId: result.insertedId, oid: nextOid });
+        // Insert the new order with the next order number. If another order took
+        // the same number at the same moment, take the following one.
+        for (let attempt = 0; attempt < 5; attempt++) {
+            const lastOrder = await collection.find({}, { projection: { oid: 1 } }).sort({ oid: -1 }).limit(1).toArray();
+            const nextOid = lastOrder.length > 0 ? lastOrder[0].oid + 1 : 1000;
+            try {
+                const result = await collection.insertOne({
+                    oid: nextOid, // 👈 Add oid here
+                    userInfo: staffItems,
+                    cartItems: inputs,
+                    total: total,
+                    delivery: DELIVERY_FEE + "",
+                    code: code,
+                    date: formattedDate,
+                });
+                return NextResponse.json({ success: true, insertedId: result.insertedId, oid: nextOid });
+            } catch (error) {
+                if (error && error.code === 11000) continue;
+                throw error;
+            }
+        }
+        throw new Error('Could not get an order number');
     } catch (error) {
         console.error('Error inserting data into MongoDB:', error);
+        // The order was not saved: put its stock back.
+        if (db && taken.length) await giveBack(db, taken);
         return NextResponse.json({ error: 'Failed to insert data' }, { status: 500 });
     }
 }

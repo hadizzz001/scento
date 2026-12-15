@@ -8,6 +8,8 @@ import { useCart } from '../context/CartContext';
 import { useBooleanValue } from '../context/CartBoolContext';
 import QuantitySelector from '../../components/QuantitySelector';
 import OutOfStockComponent from '../../components/OutOfStockComponent';
+import PerTePicker from '../../components/PerTePicker';
+import { PER_TE_PRODUCT_ID, PER_TE_MINIMUM } from '../lib/perTeList';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay } from 'swiper/modules';
 import 'swiper/css';
@@ -28,6 +30,8 @@ const Page = () => {
   const [allTemp1, setAllTemps1] = useState();
   const [allTemp2, setAllTemps2] = useState();
   const [selectedColor, setSelectedColor] = useState(null);
+  const [perTeChoices, setPerTeChoices] = useState([]);
+  const isPerTeProduct = search === PER_TE_PRODUCT_ID;
   const [selectedSize, setSelectedSize] = useState(null);
   const [displayedPrice, setDisplayedPrice] = useState(null);
   const [hasSizes, setHasSizes] = useState(false);
@@ -134,6 +138,16 @@ const Page = () => {
     const selectedColorObj = color?.find((c) => c.color === selectedColor);
     if (selectedColorObj?.sizes?.length > 0 && !selectedSize) {
       alert("Please select a size.");
+      return;
+    }
+
+    if (isPerTeProduct) {
+      if (perTeChoices.length < PER_TE_MINIMUM) {
+        alert(`Please choose at least ${PER_TE_MINIMUM} Per Te fragrances.`);
+        return;
+      }
+      addToCart({ ...allTemp1, perTeChoices }, perTeChoices.length, selectedColor, selectedSize);
+      handleClickc();
       return;
     }
 
@@ -389,6 +403,17 @@ const Page = () => {
                     {isInCart ? (
                       <>
                         <p style={{ color: "#222", textAlign: "center", fontSize: "2em", fontWeight: "bolder" }}>It's In Bag!</p>
+                        {isPerTeProduct && (() => {
+                          const inBag = cart.find((item) => item._id === search);
+                          const names = inBag?.perTeChoices || [];
+                          return names.length > 0 ? (
+                            <div className="myGray text-sm" style={{ textAlign: "center", marginBottom: 12 }}>
+                              <p className="font-semibold">Your Per Te selection:</p>
+                              {names.map((n, i) => <p key={`${n}-${i}`}>{i + 1}. {n}</p>)}
+                              <p style={{ marginTop: 6 }}>To change it, remove Per Te from your bag and choose again.</p>
+                            </div>
+                          ) : null;
+                        })()}
                         <div className="">
                           <div className=""></div>
                           <div className="">
@@ -407,7 +432,15 @@ const Page = () => {
 
                         <form onSubmit={handleSubmit}>
                           <div className="">
-                            <QuantitySelector initialQty={quantity} onChange={setQuantity} productId={id} type={type} selectedColor={selectedColor} selectedSize={selectedSize} />
+                            {isPerTeProduct ? (
+                              <PerTePicker
+                                value={perTeChoices}
+                                onChange={setPerTeChoices}
+                                maxPieces={Number.isFinite(parseInt(stock, 10)) ? parseInt(stock, 10) : undefined}
+                              />
+                            ) : (
+                              <QuantitySelector initialQty={quantity} onChange={setQuantity} productId={id} type={type} selectedColor={selectedColor} selectedSize={selectedSize} />
+                            )}
                             <div className=""></div>
                             <div className="">
                               <span className="ProvidersSingleProduct--selected">
@@ -416,7 +449,7 @@ const Page = () => {
                                     type="submit"
                                     className="AddToCart HtmlProductAddToCart"
                                     style={{ borderRadius: "0" }}
-                                    disabled={isCollection && !selectedColor}
+                                    disabled={(isCollection && !selectedColor) || (isPerTeProduct && perTeChoices.length < PER_TE_MINIMUM)}
                                   >
                                     <span>ADD TO BAG</span>
                                   </button>

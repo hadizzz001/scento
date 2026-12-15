@@ -1,6 +1,7 @@
 "use server";
 import { Resend } from "resend";
 import { redirect } from 'next/navigation';
+import { money, unitPrice } from '../../lib/money';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -39,13 +40,12 @@ Address: ${address}
 *Order Details:*
 ${items.map((item: any, index: number) => `
   Item ${index + 1}:
-  - Name: ${item.title} 
-  - Quantity: ${item.quantity}
-  - Price: $${(() => {
-      const colorObj = item.color?.find(c => c.color === item.selectedColor);
-      const sizeObj = colorObj?.sizes?.find(s => s.size === item.selectedSize);
-      return sizeObj?.price ?? item.discount;
-    })()}
+  - SDI code: ${item.sku || 'NOT FOUND - check product'}
+  - Name: ${item.title}
+  - Quantity: ${item.quantity}${Array.isArray(item.perTeStaff) && item.perTeStaff.length ? `
+  - Per Te fragrances:
+${item.perTeStaff.map((l: string, i: number) => `      ${i + 1}. ${l}`).join('\n')}` : ''}
+  - Price: $${money(unitPrice(item))}
   - Color: ${item.selectedColor}
   - Size: ${item.selectedSize}
   - Image: ${item.img[0]}

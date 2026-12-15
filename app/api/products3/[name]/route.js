@@ -1,3 +1,4 @@
+import { toPublic } from '../../../lib/internalCodes';
 import clientPromise from '../../../lib/mongodb';  
 import { NextResponse } from 'next/server';
 
@@ -15,7 +16,7 @@ export async function GET(request, { params }) {
       title: { $regex: name, $options: 'i' }
     }).toArray();  
  
-    return NextResponse.json(data);  
+    return NextResponse.json(toPublic(data));  
   } catch (error) {
     console.error('Error fetching data from MongoDB:', error);
     return NextResponse.json({ error: 'Failed to fetch data' }, { status: 500 });

@@ -1,6 +1,9 @@
 // app/api/sendEmail2/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { sendEmail2 } from '../sendEmail2/sendEmail2'; // adjust path if needed
+import clientPromise from '../../lib/mongodb';
+import { addSkus } from '../../lib/addSkus';
+import { addPerTeCodes } from '../../lib/addPerTeCodes';
 
 const DELIVERY_FEE = 5;
 
@@ -17,7 +20,17 @@ export async function POST(req: NextRequest) {
     formData.set("country", data.inputs.country);
     formData.set("city", data.inputs.city);
     formData.set("apt", data.inputs.apt);
-    formData.set("items", JSON.stringify(data.items));
+    // Add each item's SDI code (staff email only). If the database can't be
+    // reached, the email still goes out with the SCENTO ONE codes.
+    let itemsWithSku = data.items;
+    try {
+      const client = await clientPromise;
+      itemsWithSku = await addSkus(client.db('test'), data.items);
+    } catch (lookupError) {
+      console.error("SDI code lookup failed:", lookupError);
+      itemsWithSku = await addSkus(null, data.items);
+    }
+    formData.set("items", JSON.stringify(addPerTeCodes(itemsWithSku)));
     formData.set("subtotal", data.subtotal.toString());
     formData.set("delivery", DELIVERY_FEE.toString());
     formData.set("total", data.total.toString());

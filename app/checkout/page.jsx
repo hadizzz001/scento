@@ -5,6 +5,7 @@
 import { useState, useEffect } from "react";
 import { useCart } from '../context/CartContext';
 import WhatsAppButton from "../../components/WhatsAppButton";
+import { lineTotal, money, unitPrice } from '../lib/money';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import axios from 'axios';
@@ -272,9 +273,11 @@ useEffect(() => {
 
     const tableData = itemsWithImages.map((item) => [
       { content: '', image: item.imageData },
-      item.title,
+      Array.isArray(item.perTeChoices) && item.perTeChoices.length > 0
+        ? `${item.title}\n${item.perTeChoices.join(', ')}`
+        : item.title,
       item.category,
-      `$${item.discount}`,
+      `$${money(unitPrice(item))}`,
       item.quantity,
       item.selectedColor,
     ]);
@@ -485,6 +488,9 @@ useEffect(() => {
                                 <div className="product-name wfacp_summary_img_true" style={{ marginLeft: "10px", color: "#82838e" }}>
                                   <span className="wfacp_order_summary_item_name" style={{ color: "#82838e" }}>
                                     {obj.title}
+                                    {Array.isArray(obj.perTeChoices) && obj.perTeChoices.length > 0 && (
+                                      <span style={{ display: "block", fontSize: "0.85em" }}>{obj.perTeChoices.join(", ")}</span>
+                                    )}
                                   </span>
                                 </div>
                               </td>
@@ -495,7 +501,7 @@ useEffect(() => {
                                   <span className="woocommerce-Price-amount amount" style={{ color: "#82838e" }}>
                                     <bdi>
                                       <span className="woocommerce-Price-currencySymbol" style={{ color: "#82838e" }}>$</span>
-                                      {(obj.discount * localQuantities[obj._id] || obj.discount).toFixed(2)}
+                                      {money(lineTotal(obj, localQuantities[obj._id]))}
                                     </bdi>
                                   </span>
                                 </div>
@@ -1154,6 +1160,9 @@ useEffect(() => {
                                                           <div className="product-name  wfacp_summary_img_true ">
                                                             <span className="wfacp_order_summary_item_name">
                                                               {obj.title}
+                                                              {Array.isArray(obj.perTeChoices) && obj.perTeChoices.length > 0 && (
+                                      <span style={{ display: "block", fontSize: "0.85em" }}>{obj.perTeChoices.join(", ")}</span>
+                                    )}
                                                             </span>
                                                           </div>
                                                         </td>
@@ -1164,7 +1173,7 @@ useEffect(() => {
                                                                 <span className="woocommerce-Price-currencySymbol">
                                                                   $
                                                                 </span>
-                                                                {obj.type === 'collection' && obj.selectedSize ? obj.color.find(c => c.color === obj.selectedColor)?.sizes.find(s => s.size === obj.selectedSize)?.price * (localQuantities[obj._id]) : obj.discount * (localQuantities[obj._id] || 1)}
+                                                                {money(lineTotal(obj, localQuantities[obj._id]))}
  
                                                               </bdi>
                                                             </span>{" "}

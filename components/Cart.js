@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useCart } from '../app/context/CartContext';
 import { useBooleanValue } from '../app/context/CartBoolContext';
 import { cldUrl } from '../app/lib/cloudinary';
+import { lineTotal, money } from '../app/lib/money';
 
 const Cart = () => {
     const { cart, removeFromCart, quantities, subtotal, addToCart } = useCart();
@@ -128,6 +129,11 @@ const Cart = () => {
                                                 </div>
                                                 <div className="Checkout_Cart_LineItems_LineItem_Details myGray">
                                                     {obj.title}
+                                                    {Array.isArray(obj.perTeChoices) && obj.perTeChoices.length > 0 && (
+                                                        <div className="myGray" style={{ fontSize: "0.85em", margin: "4px 0" }}>
+                                                            {obj.perTeChoices.map((n, i) => <div key={`${n}-${i}`}>{i + 1}. {n}</div>)}
+                                                        </div>
+                                                    )}
                                                     <div>
                                                         <span className="myGray">Category:</span>
                                                         <span className="myGray">{obj.category}</span>
@@ -139,7 +145,9 @@ const Cart = () => {
                                                             type="number"
                                                             className="myGray"
                                                             value={localQuantities[obj._id] || 1}
-                                                            onChange={(e) => handleQuantityChange(obj._id, e.target.value)}
+                                                            readOnly={Array.isArray(obj.perTeChoices)}
+                                                            title={Array.isArray(obj.perTeChoices) ? "Quantity follows your Per Te selection" : undefined}
+                                                            onChange={(e) => { if (!Array.isArray(obj.perTeChoices)) handleQuantityChange(obj._id, e.target.value); }}
                                                             min="1"
                                                             max={maxStock[obj._id] || 1}
                                                         />
@@ -151,7 +159,7 @@ const Cart = () => {
                                                     <div className="Checkout_Cart_LineItems_LineItem_Price">
                                                         <span className="Currency">
                                                             <span className="Currency_Monetary myGray">
-                                                              {obj.type === 'collection' && obj.selectedSize ? obj.color.find(c => c.color === obj.selectedColor)?.sizes.find(s => s.size === obj.selectedSize)?.price * (localQuantities[obj._id]) : obj.discount * (localQuantities[obj._id] || 1)}
+                                                              {money(lineTotal(obj, localQuantities[obj._id]))}
  
                                                             </span>
                                                             <span className="Currency_Code myGray">USD</span>
