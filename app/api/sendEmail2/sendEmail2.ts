@@ -1,9 +1,7 @@
 "use server";
-import { Resend } from "resend";
 import { redirect } from 'next/navigation';
+import { sendMail } from '../../lib/email';
 import { money, unitPrice } from '../../lib/money';
-
-const resend = new Resend(process.env.RESEND_API_KEY);
 
 export const sendEmail2 = async (formData: FormData) => {
   const email = formData.get("email");
@@ -56,8 +54,7 @@ Delivery fee: $${delivery}
 *Total Amount:* $${total}
   `;
 
-  await resend.emails.send({
-    from: "info@scentodiitalia.com",
+  await sendMail({
     to: "info@scentodiitalia.com", 
     subject: "New Order from Website",
     text: message,

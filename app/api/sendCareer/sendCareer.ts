@@ -1,7 +1,5 @@
 "use server";
-import { Resend } from "resend";
-
-const resend = new Resend(process.env.RESEND_API_KEY);
+import { sendMail } from '../../lib/email';
 
 export const sendCareer = async (formData: FormData) => {
   const fullname = formData.get("fullname")?.toString() || "";
@@ -27,8 +25,7 @@ export const sendCareer = async (formData: FormData) => {
     </ul>
   `;
 
-  await resend.emails.send({
-    from: "info@scentodiitalia.com", 
+  await sendMail({
     to: "info@scentodiitalia.com",
     subject: "New Career Application - SCENTO D'ITALIA",
     text:
