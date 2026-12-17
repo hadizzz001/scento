@@ -5,6 +5,7 @@
 import { useState, useEffect } from "react";
 import { useCart } from '../context/CartContext';
 import WhatsAppButton from "../../components/WhatsAppButton";
+import OrderPlaced, { usePlacedOrder } from "../../components/OrderPlaced";
 import { lineTotal, money, unitPrice } from '../lib/money';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -20,6 +21,7 @@ const DELIVERY_FEE = 5;
 const page = () => {
 
   const { cart, removeFromCart, quantities, subtotal, addToCart } = useCart();
+  const [placedOrder, placeOrder] = usePlacedOrder(cart);
   const [localQuantities, setLocalQuantities] = useState(quantities);
   const [phone, setPhone] = useState("");
   const [isOpen, setIsOpen] = useState(false); 
@@ -1342,7 +1344,7 @@ useEffect(() => {
 
 
                     {total !== null && (
-                      <WhatsAppButton inputs={inputs} items={cart} total={total} delivery={deliveryFee} code={promoCode} />
+                      <WhatsAppButton inputs={inputs} items={cart} total={total} delivery={deliveryFee} code={promoCode} onPlaced={placeOrder} />
                     )}
 
 
@@ -1358,6 +1360,8 @@ useEffect(() => {
         </div>
 
 
+      ) : placedOrder ? (
+        <OrderPlaced order={placedOrder} />
       ) : (
         <div
           data-render-if="cart-is-initialised,cart-is-empty"

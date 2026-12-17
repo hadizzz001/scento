@@ -1,7 +1,8 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { sendEmail } from '../app/api/sendEmail/sendEmail'
-import { TempProps1 } from "../types"; 
+import { TempProps1 } from "../types";
+import WhatsAppLink from './WhatsAppLink'
 
 interface CarCardProps {
     temp: TempProps1;
@@ -229,9 +230,7 @@ const Footer = () => {
                                 </a>
                             </li> */}
                             <li>
-                                <a
-                                    target="_blank"
-                                    href="https://wa.me/96176334886"
+                                <WhatsAppLink
                                     data-auto-id="true"
                                     id="page-footer-https-www-youtube-com-channel-ucy6vodc_wyzj4rlslixgp1q-1"
                                 >
@@ -251,7 +250,7 @@ const Footer = () => {
 
                                     </svg>
 
-                                </a>
+                                </WhatsAppLink>
                             </li>
 
                         </ul>

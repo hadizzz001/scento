@@ -1,4 +1,5 @@
 "use client";
+import WhatsAppLink from "../../components/WhatsAppLink";
 
 export default function Home() {
   const sections = [
@@ -60,14 +61,9 @@ export default function Home() {
     },
   ];
 
-  const whatsappNumber = "96176334886";
-
   return (
     <>
       {sections.map((section, index) => {
-        const whatsappURL = `https://wa.me/${whatsappNumber}?text=I am interesting on ${encodeURIComponent(
-          section.title
-        )}`;
         return (
           <section
             key={index}
@@ -80,10 +76,8 @@ export default function Home() {
               boxSizing: "border-box",
             }}
           >
-            <a
-              href={whatsappURL}
-              target="_blank"
-              rel="noopener noreferrer"
+            <WhatsAppLink
+              text={`I am interesting on ${section.title}`}
               style={{
                 display: "flex",
                 width: "100%",
@@ -142,7 +136,7 @@ export default function Home() {
                   {section.description}
                 </p>
               </div>
-            </a>
+            </WhatsAppLink>
           </section>
         );
       })}

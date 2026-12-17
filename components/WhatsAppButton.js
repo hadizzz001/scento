@@ -1,12 +1,15 @@
 "use client";
 import { useCart } from '../app/context/CartContext';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { isPerTe, PER_TE_MINIMUM } from '../app/lib/perTeList';
 import { money, unitPrice } from '../app/lib/money';
+import { openWhatsApp } from '../app/lib/whatsapp';
 
 const DELIVERY_FEE = 5;
 
-const WhatsAppButton = ({ inputs, items, total, delivery, code }) => {
+/** `onPlaced` shows the order ({ oid, text }) as placed, with a WhatsApp button of its own. */
+const WhatsAppButton = ({ inputs, items, total, delivery, code, onPlaced }) => {
   const { clearCart, subtotal } = useCart();
   const [error, setError] = useState(null);
   const [placing, setPlacing] = useState(false);
@@ -22,6 +25,29 @@ const WhatsAppButton = ({ inputs, items, total, delivery, code }) => {
       .catch(() => send(false))
       .then((res) => { if (!res.ok) console.error("Order email failed:", res.status); })
       .catch((err) => console.error("Order email failed:", err));
+  };
+
+  // Saves the order. WhatsApp opens only once its stock is taken, so an order can
+  // never be sent for pieces that are gone. Returns its number, or the error.
+  const saveOrder = async () => {
+    try {
+      const res = await fetch("/api/sendOrder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items, inputs, total, delivery: DELIVERY_FEE, code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) return { oid: data.oid };
+      return {
+        error:
+          res.status === 409 && Array.isArray(data.short) && data.short.length
+            ? stockMessage(data.short)
+            : 'We could not place your order. Please try again.',
+      };
+    } catch (err) {
+      console.error("Error processing order:", err);
+      return { error: 'We could not place your order. Please check your connection and try again.' };
+    }
   };
 
   const handleClick = async () => {
@@ -42,47 +68,24 @@ const WhatsAppButton = ({ inputs, items, total, delivery, code }) => {
       }
     }
 
-    // Open the WhatsApp tab now, while the tap still counts (phones block tabs
-    // opened later). It goes to WhatsApp only once the order is saved and its
-    // stock is taken, so an order can never be sent for pieces that are gone.
-    const tab = window.open('', '_blank');
-    try { tab && tab.document.write('<p style="font-family:sans-serif;padding:24px">Placing your order…</p>'); } catch (e) {}
     setPlacing(true);
     setError(null);
-    try {
-      const res = await fetch("/api/sendOrder", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, inputs, total, delivery: DELIVERY_FEE, code }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        if (tab) tab.close();
-        setError(
-          res.status === 409 && Array.isArray(data.short) && data.short.length
-            ? stockMessage(data.short)
-            : 'We could not place your order. Please try again.'
-        );
-        return;
-      }
-
-      const url = createWhatsAppURL(inputs, items, total, DELIVERY_FEE, code, subtotal, data.oid);
-      sendStaffEmail();
-      clearCart();
-      if (tab && !tab.closed) {
-        try { tab.opener = null; } catch (e) {}
-        tab.location.href = url;
-        alert("Order placed successfully!");
-      } else {
-        window.location.href = url; // the browser did not open a tab: go to WhatsApp here
-      }
-    } catch (err) {
-      console.error("Error processing order:", err);
-      if (tab) tab.close();
-      setError('We could not place your order. Please check your connection and try again.');
-    } finally {
+    const { oid, error: problem } = await saveOrder();
+    if (problem) {
+      setError(problem);
       setPlacing(false);
+      return;
     }
+
+    // The order is saved: from here on nothing may ask the customer to order again.
+    const text = orderMessage(inputs, items, total, DELIVERY_FEE, subtotal, oid);
+    sendStaffEmail();
+    // Empty the bag and show "Your order is placed" before the phone changes to WhatsApp.
+    flushSync(() => {
+      clearCart();
+      onPlaced({ oid, text });
+    });
+    openWhatsApp(text);
   };
 
   const validateInputs = (inputs) => {
@@ -123,16 +126,14 @@ const stockMessage = (short) =>
   short.map((s) => `${s.title || 'an item'}: ${s.left > 0 ? `only ${s.left} left` : 'sold out'}`).join(' · ') +
   '. Please update your bag, then order again.';
 
-const createWhatsAppURL = (inputs, items, total, delivery, code, subtotal, oid) => {
+// The order as the staff reads it in WhatsApp.
+const orderMessage = (inputs, items, total, delivery, subtotal, oid) => {
   const { country, city, apt, address, fname, lname, phone, email } = inputs;
- 
 
-
-  // Formatting the message
-  const message = `
+  return `
     *Customer Information:*
     Email: ${email}
-    Name: ${fname} ${lname} 
+    Name: ${fname} ${lname}
     Phone: ${phone}
     Country: ${country}
     City: ${city}
@@ -143,22 +144,18 @@ const createWhatsAppURL = (inputs, items, total, delivery, code, subtotal, oid) 
     *Order Details:*${oid ? ` (order #${oid})` : ''}
     ${items.map((item, index) => `
       Item ${index + 1}:
-      - Name: ${item.title} 
+      - Name: ${item.title}
       - Quantity: ${item.quantity}${Array.isArray(item.perTeChoices) && item.perTeChoices.length ? `
       - Fragrances: ${item.perTeChoices.join(', ')}` : ''}
       - Price: $${money(unitPrice(item))}
 
       - Color: ${item.selectedColor}
       - Size: ${item.selectedSize}
-      - Image: ${item.img[0]} 
+      - Image: ${item.img?.[0] ?? ''}
     `).join('\n')}
 
     Subtotal: $${subtotal.toFixed(2)}
     Delivery fee: $${delivery}
     *Total Amount:* $${total}
   `;
-
-  const encodedMessage = encodeURIComponent(message);
-  const phoneNumber = '96176334886';
-  return `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
 };

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Upload from "@/components/Upload";
+import WhatsAppLink from "@/components/WhatsAppLink";
+import { openWhatsApp } from "../lib/whatsapp";
 
 export default function CareerPage() {
   const [cvUrls, setCvUrls] = useState([]);
@@ -13,7 +15,7 @@ export default function CareerPage() {
     message: "",
   });
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState(""); // WhatsApp message of the application just sent
   const [error, setError] = useState("");
 
   const handleFilesUpload = (newUrls) => {
@@ -56,12 +58,10 @@ export default function CareerPage() {
         `*Message:* ${form.message || "-"}\n\n` +
         `*CV / Documents:*\n${cvUrls.join("\n")}`;
 
-      const waUrl = `https://wa.me/96176334886?text=${encodeURIComponent(waText)}`;
-      window.open(waUrl, "_blank");
-
-      setSubmitted(true);
+      setSubmitted(waText);
       setForm({ fullname: "", email: "", phone: "", address: "", message: "" });
       setCvUrls([]);
+      openWhatsApp(waText);
     } catch (err) {
       setError(err.message || "Something went wrong.");
     } finally {
@@ -158,9 +158,17 @@ export default function CareerPage() {
             </button>
 
             {submitted && (
-              <p className="text-green-600 text-center font-semibold mt-3">
-                Thank you! Your application has been submitted successfully.
-              </p>
+              <div className="text-center mt-3">
+                <p className="text-green-600 font-semibold">
+                  Thank you! Your application has been submitted successfully.
+                </p>
+                <p className="mt-2">
+                  If WhatsApp did not open by itself:{" "}
+                  <WhatsAppLink text={submitted} className="font-bold underline">
+                    Open WhatsApp
+                  </WhatsAppLink>
+                </p>
+              </div>
             )}
           </form>
         </div>
