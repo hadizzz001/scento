@@ -80,7 +80,7 @@ export default function NavBar() {
             <a href="/shop" className="hover:underline">Shop</a>
             <a href="/perfume" className="hover:underline">Perfume Glossary</a>
             <a href="/mer" className="hover:underline">Merchandising Solutions</a>
-            <a href="/file.pdf" className="hover:underline">Profile</a>
+            <a href="https://res.cloudinary.com/dciku5di2/image/upload/v1798016509/scento-ditalia-brand-profile.pdf" className="hover:underline">Profile</a>
             <a href="/career" className="hover:underline">Career</a>
             <a href="/contact" className="hover:underline">Contact Us</a>
           </nav>
@@ -178,7 +178,7 @@ export default function NavBar() {
               <a href="/shop" onClick={() => setMenuOpen(false)}>Shop</a>
               <a href="/perfume" onClick={() => setMenuOpen(false)}>Perfume Glossary</a>
               <a href="/mer" onClick={() => setMenuOpen(false)}>Merchandising Solutions</a>
-              <a href="/file.pdf" onClick={() => setMenuOpen(false)}>Profile</a>
+              <a href="https://res.cloudinary.com/dciku5di2/image/upload/v1798016509/scento-ditalia-brand-profile.pdf" onClick={() => setMenuOpen(false)}>Profile</a>
               <a href="/career" onClick={() => setMenuOpen(false)}>Career</a>
               <a href="/contact" onClick={() => setMenuOpen(false)}>Contact Us</a>
             </nav>

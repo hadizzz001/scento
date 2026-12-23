@@ -4,11 +4,14 @@ import { Autoplay } from 'swiper/modules';
 import 'swiper/css';
 import CarCard from './CarCard'; // Ensure this component exists
 import { useRouter } from "next/navigation";
+import { isFresh } from '../app/lib/shopCard';
 
-const YourComponent = () => {
-    const [allTemps, setAllTemps] = useState(); // Stores products per category
+// `initial`: the newest perfumes, put in the HTML by the server (app/page.tsx).
+const YourComponent = ({ initial }) => {
+    const [allTemps, setAllTemps] = useState(initial?.products); // Stores products per category
     const router = useRouter();
     useEffect(() => {
+        if (isFresh(initial)) return; // they came with the HTML and are fresh: don't download them again
         fetchCategories();
     }, []);
 

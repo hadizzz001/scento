@@ -1,4 +1,4 @@
-// "use client";  
+"use client";
 import { useState, useEffect, useRef } from "react";  
 import Catslider from './Catslider';
 import ProductTop from './ProductTop'; 
@@ -12,7 +12,8 @@ import About from './About';
 
 
 
-const Body = () => {
+// `latest`: the newest perfumes, put in the HTML by the server (app/page.tsx).
+const Body = ({ latest }: { latest?: any }) => {
  
 
   useEffect(() => {
@@ -127,7 +128,7 @@ const Body = () => {
         <Carousel />
         <About />
 
-         <ProductTop />
+         <ProductTop initial={latest} />
  
         <Catslider />
         <Carousel1 />
