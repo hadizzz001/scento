@@ -96,7 +96,9 @@ export function toPublic(data) {
 // For orders returned to a browser: remove the staff-only codes from each item.
 export function toPublicOrder(order) {
   if (!order || typeof order !== 'object') return order;
-  const out = { ...order };
+  // Staff only: why and by whom an order was cancelled or deleted, and the products
+  // removed from it (they carry SDI codes). Written by the dashboard and SCENTO ONE.
+  const { archived: _archived, removed: _removed, ...out } = order;
   if (Array.isArray(out.userInfo)) out.userInfo = out.userInfo.map(toPublicProduct);
   return out;
 }
