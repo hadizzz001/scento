@@ -164,7 +164,7 @@ export default function CareerPage() {
                 </p>
                 <p className="mt-2">
                   If WhatsApp did not open by itself:{" "}
-                  <WhatsAppLink text={submitted} className="font-bold underline">
+                  <WhatsAppLink button="career" text={submitted} className="font-bold underline">
                     Open WhatsApp
                   </WhatsAppLink>
                 </p>

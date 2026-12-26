@@ -77,6 +77,7 @@ export default function Home() {
             }}
           >
             <WhatsAppLink
+              button="merchandising"
               text={`I am interesting on ${section.title}`}
               style={{
                 display: "flex",

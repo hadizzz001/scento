@@ -3,10 +3,9 @@ import { NextResponse } from 'next/server';
 import { addSkus } from '../../lib/addSkus';
 import { addPerTeCodes } from '../../lib/addPerTeCodes';
 import { giveBack, takeStock } from '../../lib/stock';
+import { DELIVERY_FEE } from '../../lib/money';
 
 export const revalidate = 10;
-
-const DELIVERY_FEE = 5;
 
 // Places a website order. The stock is taken first, on the server, from the one
 // stock shared with the SCENTO ONE sales portal: if another customer or a sales

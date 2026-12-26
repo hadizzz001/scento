@@ -1,4 +1,5 @@
 import React from "react";
+import { DELIVERY_FEE } from "../app/lib/money";
 
 // The slide animation is plain CSS (.offer-ticker in globals.css), so this bar
 // doesn't load the Swiper library on every page.
@@ -19,7 +20,7 @@ export default function OfferHeadline() {
       <div className="offer-ticker">
         <div className="offer-ticker__track">
           <div>Worldwide shipping!</div>
-          <div>Delivery charge is $5 on all orders</div>
+          <div>Delivery charge is ${DELIVERY_FEE} on all orders</div>
           <div aria-hidden="true">Worldwide shipping!</div>
         </div>
       </div>

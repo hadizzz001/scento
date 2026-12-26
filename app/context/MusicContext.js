@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useState, useRef, useEffect } from "react";
+import { createContext, startTransition, useContext, useState, useRef, useEffect } from "react";
 
 const MusicContext = createContext(null);
 
@@ -18,7 +18,8 @@ export function MusicProvider({ children }) {
   const audioRef = useRef(null);
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth <= 768);
+    // A transition: it waits for the page instead of blanking it while its script loads.
+    const checkMobile = () => startTransition(() => setIsMobile(window.innerWidth <= 768));
     checkMobile();
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);

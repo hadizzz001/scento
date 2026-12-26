@@ -3,10 +3,9 @@ import { useCart } from '../app/context/CartContext';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { isPerTe, PER_TE_MINIMUM } from '../app/lib/perTeList';
-import { money, unitPrice } from '../app/lib/money';
+import { trackSale } from '../app/lib/analytics';
+import { DELIVERY_FEE, money, unitPrice } from '../app/lib/money';
 import { openWhatsApp } from '../app/lib/whatsapp';
-
-const DELIVERY_FEE = 5;
 
 /** `onPlaced` shows the order ({ oid, text }) as placed, with a WhatsApp button of its own. */
 const WhatsAppButton = ({ inputs, items, total, delivery, code, onPlaced }) => {
@@ -79,6 +78,7 @@ const WhatsAppButton = ({ inputs, items, total, delivery, code, onPlaced }) => {
 
     // The order is saved: from here on nothing may ask the customer to order again.
     const text = orderMessage(inputs, items, total, DELIVERY_FEE, subtotal, oid);
+    trackSale({ oid, items, total });
     sendStaffEmail();
     // Empty the bag and show "Your order is placed" before the phone changes to WhatsApp.
     flushSync(() => {

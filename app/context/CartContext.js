@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useReducer, useState } from "react";
+import React, { createContext, startTransition, useContext, useEffect, useReducer, useState } from "react";
 import { lineTotal, roundCents } from "../lib/money";
 
 const CartContext = createContext();
@@ -54,7 +54,11 @@ const CartProvider = ({ children }) => {
     }
   });
 
-  const [subtotal, setSubtotal] = useState(0);
+  // The server cannot know the bag, so the first draw in the browser must not show it
+  // either: React then threw the page away and drew it again, or stopped with dead buttons.
+  // Until `ready` (a moment later) `cart` is undefined: not known yet.
+  const [ready, setReady] = useState(false);
+  useEffect(() => startTransition(() => setReady(true)), []);
 
   useEffect(() => {
     if (typeof window !== "undefined")
@@ -76,13 +80,8 @@ const CartProvider = ({ children }) => {
       localStorage.setItem("selectedSizes", JSON.stringify(selectedSizes));
   }, [selectedSizes]);
 
-useEffect(() => {
   // Each line rounded to the cent, then the sum (6.60 × 3 = 19.80, not 19.799999999999997).
-  const newSubtotal = cart.reduce((acc, item) => acc + lineTotal(item, quantities[item._id] || 1), 0);
-
-  setSubtotal(roundCents(newSubtotal));
-}, [quantities, cart]);
-
+  const subtotal = roundCents(cart?.reduce((acc, item) => acc + lineTotal(item, quantities[item._id] || 1), 0));
 
   const addToCart = (
     item,
@@ -183,7 +182,7 @@ useEffect(() => {
   return (
     <CartContext.Provider
       value={{
-        cart,
+        cart: ready ? cart : undefined,
         addToCart,
         removeFromCart,
         clearCart,

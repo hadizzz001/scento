@@ -231,6 +231,7 @@ const Footer = () => {
                             </li> */}
                             <li>
                                 <WhatsAppLink
+                                    button="footer"
                                     data-auto-id="true"
                                     id="page-footer-https-www-youtube-com-channel-ucy6vodc_wyzj4rlslixgp1q-1"
                                 >
@@ -399,7 +400,7 @@ const Footer = () => {
                               
                             </div>
                             <div className="column">
-                                <span className="copyright myGray">
+                                <span className="copyright myGray" suppressHydrationWarning>
                                     All rights reserved © {(new Date().getFullYear())} SCENTO D’ITALIA
                                 </span>
                             </div>

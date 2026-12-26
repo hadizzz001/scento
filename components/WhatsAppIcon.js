@@ -15,6 +15,7 @@ export const WhatsAppLogo = (props) => (
 const WhatsAppIcon = () => {
   return (
     <WhatsAppLink
+      button="floating"
       aria-label="WhatsApp"
       style={{
         position: 'fixed',

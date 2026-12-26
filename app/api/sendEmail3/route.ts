@@ -4,8 +4,7 @@ import { sendEmail2 } from '../sendEmail2/sendEmail2'; // adjust path if needed
 import clientPromise from '../../lib/mongodb';
 import { addSkus } from '../../lib/addSkus';
 import { addPerTeCodes } from '../../lib/addPerTeCodes';
-
-const DELIVERY_FEE = 5;
+import { DELIVERY_FEE } from '../../lib/money';
 
 export async function POST(req: NextRequest) {
   try {

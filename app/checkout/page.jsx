@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 import { useCart } from '../context/CartContext';
 import WhatsAppButton from "../../components/WhatsAppButton";
 import OrderPlaced, { usePlacedOrder } from "../../components/OrderPlaced";
-import { lineTotal, money, unitPrice } from '../lib/money';
+import { DELIVERY_FEE, lineTotal, money, unitPrice } from '../lib/money';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import axios from 'axios';
@@ -14,8 +14,6 @@ import intlTelInput from 'intl-tel-input';
 import 'intl-tel-input/build/css/intlTelInput.css';
 import { cldUrl } from '../lib/cloudinary';
 
-
-const DELIVERY_FEE = 5;
 
 
 const page = () => {
@@ -1362,7 +1360,7 @@ useEffect(() => {
 
       ) : placedOrder ? (
         <OrderPlaced order={placedOrder} />
-      ) : (
+      ) : cart && (
         <div
           data-render-if="cart-is-initialised,cart-is-empty"
           className="Checkout_Empty"

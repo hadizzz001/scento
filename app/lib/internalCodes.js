@@ -6,7 +6,8 @@ import { SCENTO_ONE_CODES } from './scentoOneCodes';
 // SDI codes: SDI + 1–2 letters + 3 digits (SDIL001, SDIG016, SDIU059 ...)
 const SDI_RE = /\bSDI[A-Z]{1,2}\d{3}\b/i;
 
-const textOf = (html) =>
+/** The words of a description, one line per paragraph, without its tags. */
+export const textOf = (html) =>
   String(html || '')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(p|div|li|h\d)>/gi, '\n')

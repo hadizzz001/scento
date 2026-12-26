@@ -1,6 +1,8 @@
 "use client"
 // The frame of every page: <head>, menu, bag, music, footer, and the site's styles
 // in the order they must load. The titles and descriptions live in layout.tsx.
+import { Fragment, Suspense } from 'react'
+import { usePathname } from 'next/navigation'
 import {  Footer,Navbar2 } from '../components'
 import './globals.css'
 import './custom.css'
@@ -16,6 +18,7 @@ import WhatsAppIcon from '../components/WhatsAppIcon';
 import MobileMusicButton from '../components/MobileMusicButton';  
 import { GoogleAnalytics } from '@next/third-parties/google'
 import { MusicProvider } from "./context/MusicContext";
+import { gaId } from "./lib/analytics";
 
 
 // Self-hosted at build time: no render-blocking request to Google Fonts.
@@ -38,8 +41,10 @@ export default function SiteShell({
 }: {
   children: React.ReactNode
 }) {
-
- 
+  // With <Suspense>, React can start a page over when a translation or an extension changed
+  // it first; without it the page may stay with dead buttons. The perfume page has its own,
+  // below the reading of the perfume: around it, the text would arrive hidden from Google.
+  const PageBoundary = usePathname() === '/product' ? Fragment : Suspense
 
   return (
     <html className={`no-js no-touch supports-no-cookies ${specialElite.variable}`} lang="en" suppressHydrationWarning>
@@ -96,9 +101,9 @@ export default function SiteShell({
         <CartProvider>
           <Navbar2 />
           <WhatsAppIcon />
-          {/* <GoogleAnalytics gaId="" /> */}
+          {gaId && <GoogleAnalytics gaId={gaId} />}
            
-          {children} 
+          <PageBoundary>{children}</PageBoundary>
           
           <Footer />
         </CartProvider>

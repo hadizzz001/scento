@@ -1,7 +1,8 @@
-// The perfumes the Shop and Home pages put in their HTML. They are read on the
-// server, so search engines (and visitors without JavaScript) get real links to
-// every perfume. Same queries as the /api/productsz, /api/products and
+// The perfumes the Shop, Home and Product pages put in their HTML, and the sitemap.
+// They are read on the server, so search engines (and visitors without JavaScript)
+// get every perfume and a real link to it. Same queries as the /api/productsz, /api/products and
 // /api/category routes, and the same toPublic(): no internal codes reach the page.
+import { ObjectId } from 'mongodb';
 import clientPromise from './mongodb';
 import { toPublic } from './internalCodes';
 
@@ -72,3 +73,23 @@ export const shopCategories = () =>
       .toArray();
     return plain(list.map(({ id, name }) => ({ id, name })));
   }, null);
+
+const has = (qty) => Number(qty) > 0;
+// A collection is sold out when no colour has pieces left, in any of its sizes.
+const isSoldOut = ({ type, stock, color }) =>
+  type === 'collection'
+    ? !color?.some((c) => (c.sizes?.length ? c.sizes.some((s) => has(s.qty)) : has(c.qty)))
+    : !has(stock);
+
+/**
+ * One perfume for its own page: { product, soldOut }, or null when there is none with
+ * this id (any more). Its stock count stays on the server: the page says only whether
+ * it is in stock.
+ */
+export async function productById(id) {
+  if (!/^[a-f\d]{24}$/i.test(id)) return null;
+  const found = await (await db()).collection('Product').findOne({ _id: new ObjectId(id) });
+  if (!found) return null;
+  const { stock, ...product } = plain(toPublic(found));
+  return { product, soldOut: isSoldOut(found) };
+}

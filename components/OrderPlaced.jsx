@@ -12,9 +12,10 @@ const KEY = 'placed-order';
  */
 export function usePlacedOrder(cart) {
   const [order, setOrder] = useState(null);
-  const hasBag = cart?.length > 0;
+  const hasBag = cart && cart.length > 0; // undefined until the bag is known
 
   useEffect(() => {
+    if (hasBag === undefined) return;
     if (hasBag) setOrder(null);
     try {
       if (hasBag) sessionStorage.removeItem(KEY);
@@ -46,6 +47,7 @@ const OrderPlaced = ({ order }) => {
         Last step: send it to us on WhatsApp. If WhatsApp did not open by itself, tap the button.
       </p>
       <WhatsAppLink
+        button="order placed"
         text={order.text}
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',

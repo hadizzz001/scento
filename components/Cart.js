@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useCart } from '../app/context/CartContext';
 import { useBooleanValue } from '../app/context/CartBoolContext';
 import { cldUrl } from '../app/lib/cloudinary';
-import { lineTotal, money } from '../app/lib/money';
+import { DELIVERY_FEE, lineTotal, money } from '../app/lib/money';
 
 const Cart = () => {
     const { cart, removeFromCart, quantities, subtotal, addToCart } = useCart();
@@ -42,7 +42,7 @@ const Cart = () => {
     useEffect(() => {
         const fetchStock = async () => {
             const updatedStock = {};
-            for (const item of cart) {
+            for (const item of cart || []) {
                 try {
                     const response = await fetch(`/api/stock/${item._id}`);
                     const data = await response.json();
@@ -188,9 +188,15 @@ const Cart = () => {
                                 <div>
                                     <div className="Checkout_Cart_LineItems_LineItem Checkout_Cart_LineItems_LineItem-SalesPromotion Checkout_Cart_LineItems_LineItem-SalesPromotion-Custom">
                                         <div className="Checkout_Cart_LineItems_LineItem_Details">
-                                            <div className="Checkout_Cart_LineItems_LineItem_Price">
+                                            {cart?.length > 0 && (
+                                                <div className="myGray" style={{ textAlign: 'right', fontWeight: 400, lineHeight: '20px' }}>
+                                                    Subtotal: ${money(subtotal)}<br />
+                                                    Delivery: ${money(DELIVERY_FEE)}
+                                                </div>
+                                            )}
+                                            <div className="Checkout_Cart_LineItems_LineItem_Price" style={{ position: 'static' }}>
                                                 <span className="Currency">
-                                                    <span className="Currency_Monetary">Total: ${subtotal.toFixed(2)}</span>
+                                                    <span className="Currency_Monetary">Total: ${money(cart?.length > 0 ? subtotal + DELIVERY_FEE : 0)}</span>
 
                                                     <span className="Currency_Code">USD</span>
                                                 </span>

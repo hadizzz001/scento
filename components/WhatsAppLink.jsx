@@ -1,4 +1,5 @@
 "use client";
+import { trackWhatsApp } from '../app/lib/analytics';
 import { isPhone, whatsAppUrl } from '../app/lib/whatsapp';
 
 /**
@@ -6,13 +7,15 @@ import { isPhone, whatsAppUrl } from '../app/lib/whatsapp';
  * Computers open a new tab, so the shop stays open. Phones use the same tab: the
  * app opens on top of the shop, and the browsers inside Instagram, Facebook or
  * TikTok may ignore a link that asks for a new tab.
+ * `button`: the name of this button in Google Analytics.
  */
-const WhatsAppLink = ({ text = '', children, ...props }) => (
+const WhatsAppLink = ({ text = '', button, children, ...props }) => (
   <a
     href={whatsAppUrl(text)}
     target="_blank"
     rel="noopener noreferrer"
     onClick={(e) => {
+      trackWhatsApp(button);
       if (isPhone()) e.currentTarget.target = '_self';
     }}
     {...props}
