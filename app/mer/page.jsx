@@ -25,20 +25,6 @@ export default function Home() {
         "https://res.cloudinary.com/dciku5di2/image/upload/v1755016483/003_nhfgdm.webp",
     },
     {
-      title: "BASKET METAL 40 PCS",
-      description:
-        "COUNTERTOP IMPULSE SALES PRACTICAL HANDY GOOD FOR GYMS BEACH CLUBS AND VIP AREAS",
-      image:
-        "https://res.cloudinary.com/dciku5di2/image/upload/v1755016483/004_kprgp4.webp",
-    },
-    {
-      title: "MINI FRESH BASKET METAL 27 PCS",
-      description:
-        "COUNTERTOP IMPULSE SALES PRACTICAL HANDY GOOD FOR HAIR SALONS, SPA’S GYMS, BEACH CLUBS ONE GENDER SOLUTION",
-      image:
-        "https://res.cloudinary.com/dciku5di2/image/upload/v1755016484/005_g08rtv.webp",
-    },
-    {
       title: "120 PCS",
       description:
         "GOOD AS BACKUP STOCK PERFUME STORES, PHARMACIES, DEPARTMENT STORES, AND SUPERMARKETS",

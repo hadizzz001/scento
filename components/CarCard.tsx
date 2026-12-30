@@ -8,7 +8,7 @@ interface CarCardProps {
 }
 
 const CarCard = ({ temp }: CarCardProps) => {
-  const { _id, title, price, discount, img, category, description } = temp;
+  const { _id, title, price, discount, img, category, description, notOnSale } = temp;
 
 const shortDesc = description
   ? description.replace(/<[^>]*>/g, "").substring(0, 15) + "..."
@@ -21,7 +21,7 @@ const shortDesc = description
       className="myTable"
     >
       {/* 1st Row - Image */}
-      <div className="w-full h-[200px] overflow-hidden">
+      <div className="w-full h-[200px] overflow-hidden relative">
         <img
           src={cldUrl(img, 450)}
           srcSet={cldSrcSet(img, [300, 450, 600])}
@@ -31,6 +31,11 @@ const shortDesc = description
           decoding="async"
           className="w-full h-full object-cover"
         />
+        {notOnSale && (
+          <div className="absolute inset-0 bg-gray-600 bg-opacity-70 text-white flex items-center justify-center text-lg font-bold z-10">
+            {notOnSale}
+          </div>
+        )}
       </div>
 
       {/* 2nd Row - Title (left aligned) */}

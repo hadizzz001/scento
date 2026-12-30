@@ -2,10 +2,11 @@
 import { useCart } from '../app/context/CartContext';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
-import { isPerTe, PER_TE_MINIMUM } from '../app/lib/perTeList';
+import { isPerTe, notOnSale, PER_TE_MINIMUM } from '../app/lib/perTeList';
 import { trackSale } from '../app/lib/analytics';
 import { DELIVERY_FEE, money, unitPrice } from '../app/lib/money';
 import { openWhatsApp } from '../app/lib/whatsapp';
+import { isPreview } from '../app/seo-launch-policy.mjs';
 
 /** `onPlaced` shows the order ({ oid, text }) as placed, with a WhatsApp button of its own. */
 const WhatsAppButton = ({ inputs, items, total, delivery, code, onPlaced }) => {
@@ -65,6 +66,12 @@ const WhatsAppButton = ({ inputs, items, total, delivery, code, onPlaced }) => {
         setError('Please choose your Per Te fragrances: remove Scento Per Te from your bag and add it again from its page.');
         return;
       }
+      // Chosen some time ago, and no longer on sale since.
+      const gone = [...new Set(perTeLine.perTeChoices.filter(notOnSale))];
+      if (gone.length) {
+        setError(`Sorry, no longer available: ${gone.join(', ')}. Please remove Scento Per Te from your bag and choose again.`);
+        return;
+      }
     }
 
     setPlacing(true);
@@ -120,17 +127,17 @@ const WhatsAppButton = ({ inputs, items, total, delivery, code, onPlaced }) => {
 
 export default WhatsAppButton;
 
-// "Lattafa: only 1 left · Dior Sauvage: sold out"
+// "Lattafa: only 1 left · Dior Sauvage: sold out". `why`: it must not be ordered now ("coming soon").
 const stockMessage = (short) =>
-  'Sorry, someone just ordered some of these: ' +
-  short.map((s) => `${s.title || 'an item'}: ${s.left > 0 ? `only ${s.left} left` : 'sold out'}`).join(' · ') +
+  (short.some((s) => s.why) ? 'Sorry, some of these cannot be ordered now: ' : 'Sorry, someone just ordered some of these: ') +
+  short.map((s) => `${s.title || 'an item'}: ${s.why ? s.why.toLowerCase() : s.left > 0 ? `only ${s.left} left` : 'sold out'}`).join(' · ') +
   '. Please update your bag, then order again.';
 
 // The order as the staff reads it in WhatsApp.
 const orderMessage = (inputs, items, total, delivery, subtotal, oid) => {
   const { country, city, apt, address, fname, lname, phone, email } = inputs;
 
-  return `
+  return `${isPreview() ? '\n    *TEST from the website preview: this is not an order.*\n' : ''}
     *Customer Information:*
     Email: ${email}
     Name: ${fname} ${lname}

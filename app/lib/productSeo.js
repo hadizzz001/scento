@@ -3,7 +3,7 @@
 import { indexing, productPath, storefront } from '../seo-launch-policy.mjs';
 import { cldUrl } from './cloudinary';
 import { textOf } from './internalCodes';
-import { DELIVERY_FEE, money } from './money';
+import { DELIVERY_FEE, DELIVERY_TEXT, money } from './money';
 
 const oneLine = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
 
@@ -23,7 +23,7 @@ export function productMetadata(product) {
   const path = productPath(product._id);
   const title = `${name} | Perfume in Lebanon`;
   const description =
-    [`Order ${name} online in Lebanon for $${priceOf(product)}`, details(product), `Delivery $${money(DELIVERY_FEE)}`]
+    [product.notOnSale ? `${name}: ${product.notOnSale.toLowerCase()}` : `Order ${name} online in Lebanon for $${priceOf(product)}`, details(product), DELIVERY_TEXT]
       .filter(Boolean)
       .join('. ') + '.';
   return {

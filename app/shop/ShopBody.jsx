@@ -309,7 +309,7 @@ const ShopBody = ({ initial }) => {
             />
             {item.soldOut && (
               <div className="absolute inset-0 bg-gray-600 bg-opacity-70 text-white flex items-center justify-center text-lg font-bold z-10 rounded">
-                Out of Stock
+                {item.soldOut}
               </div>
             )}
           </div>

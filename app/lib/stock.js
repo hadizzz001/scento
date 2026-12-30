@@ -1,4 +1,5 @@
 import { ObjectId } from 'mongodb';
+import { onHold } from './internalCodes';
 
 // ONE STOCK for the website and the SCENTO ONE sales portal: the `stock` of each
 // product in this database. The dashboard sets it; website orders (here) and
@@ -46,15 +47,24 @@ async function changeVariant(col, _id, color, size, delta) {
   return { ok: false, left: Math.max(0, parseInt(size ? s?.qty : c?.qty, 10) || 0) };
 }
 
+// Is there enough? For an order that is only tried (a preview): the stock is read, never changed.
+function enough(product, { type, color, size, qty }) {
+  const c = Array.isArray(product.color) ? product.color.find((x) => x.color === color) : null;
+  const count = type === 'single' ? product.stock : size ? c?.sizes?.find((x) => x.size === size)?.qty : c?.qty;
+  const left = Math.max(0, parseInt(count, 10) || 0);
+  return { ok: left >= qty, left };
+}
+
 async function change(col, take, delta) {
   if (take.type === 'single') return changeSingle(col, take._id, delta);
   return changeVariant(col, take._id, take.color, take.size, delta);
 }
 
 // Takes the stock for every line of a website order, all or nothing.
-// Returns { ok: true, taken }, { ok: false, short: [{ _id, title, wanted, left }] },
-// or { ok: false, busy: true } (try again in a moment).
-export async function takeStock(db, items) {
+// Returns { ok: true, taken }, { ok: false, short: [{ _id, title, wanted, left, why }] },
+// or { ok: false, busy: true } (try again in a moment). `why`: the product must not be
+// ordered now, whatever is left (onHold.js). `tryOnly`: the same answer, but nothing is taken.
+export async function takeStock(db, items, { tryOnly = false } = {}) {
   const col = db.collection('Product');
   const taken = [];
   const short = [];
@@ -63,9 +73,14 @@ export async function takeStock(db, items) {
     const _id = toId(it && it._id);
     const qty = parseInt(it && it.quantity, 10);
     const title = String((it && it.title) || '');
-    const product = _id && qty > 0 ? await col.findOne({ _id }, { projection: { type: 1 } }) : null;
+    const product = _id && qty > 0 ? await col.findOne({ _id }, { projection: { img: 0 } }) : null;
     if (!product) {
       short.push({ _id: String((it && it._id) || ''), title, wanted: qty || 0, left: 0 });
+      continue;
+    }
+    const why = onHold(product);
+    if (why) {
+      short.push({ _id: String(_id), title, wanted: qty, left: 0, why });
       continue;
     }
     // The product's type comes from the database, not from the browser.
@@ -73,13 +88,13 @@ export async function takeStock(db, items) {
       product.type === 'single'
         ? { _id, type: 'single', qty }
         : { _id, type: product.type, color: String(it.selectedColor || ''), size: it.selectedSize ? String(it.selectedSize) : '', qty };
-    const r = await change(col, take, -qty);
+    const r = tryOnly ? enough(product, take) : await change(col, take, -qty);
     if (r.ok) taken.push(take);
     else if (r.busy) busy = true;
     else short.push({ _id: String(_id), title, wanted: qty, left: r.left ?? 0 });
   }
   if (short.length || busy) {
-    await giveBack(db, taken);
+    if (!tryOnly) await giveBack(db, taken);
     return busy ? { ok: false, busy: true } : { ok: false, short };
   }
   return { ok: true, taken: taken.map((t) => ({ ...t, _id: String(t._id) })) };

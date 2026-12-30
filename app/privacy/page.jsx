@@ -1,4 +1,5 @@
 "use client"
+import { gaId } from "../lib/analytics";
 
 export default function Home() {
 
@@ -51,6 +52,8 @@ export default function Home() {
                                     Cookies and Tracking Technologies
 
                                     Our website uses cookies and similar tracking technologies to enhance your experience, analyze website traffic, and understand how you use our services. You can choose to disable cookies through your browser settings, but this may affect your ability to use certain features of our website.
+                                    {/* Google's terms ask for this; it shows only while Google Analytics is on. */}
+                                    {gaId && <>{" "}We use Google Analytics to count visits and orders. <a href="https://policies.google.com/technologies/partner-sites">How Google uses this information</a>.</>}
 
                                     Changes to This Policy
 

@@ -5,6 +5,7 @@ import 'swiper/css';
 import CarCard from './CarCard'; // Ensure this component exists
 import { useRouter } from "next/navigation";
 import { isFresh } from '../app/lib/shopCard';
+import { withPriceNow } from '../app/lib/money';
 
 // `initial`: the newest perfumes, put in the HTML by the server (app/page.tsx).
 const YourComponent = ({ initial }) => {
@@ -20,7 +21,7 @@ const fetchCategories = async () => {
         const response = await fetch('/api/products', { cache: 'no-store' });
         if (response.ok) {
             const data = await response.json();
-            setAllTemps(data.slice(0, 10)); // Get only the first 10 items
+            setAllTemps(data.slice(0, 10).map(withPriceNow)); // the first 10 items; Netlify may have kept this list since before a price change
         } else {
             console.error('Failed to fetch categories');
         }

@@ -46,7 +46,7 @@ export default function Home() {
             <p className="myGray" style={{ fontSize: "16px", lineHeight: "1.6", textAlign: "justify"  }}>
               Scento d’Italia is a culturally rooted fragrance brand positioned
               for high-volume success in the MENA region and beyond. With a launch
-              collection of Eau de Parfum priced under $7.00, the brand balances
+              collection of Eau de Parfum priced from $5.00, the brand balances
               artisanal quality with commercial scalability. Inspired by Italian
               and French perfume traditions, Scento d’Italia blends trend-driven
               impressions, niche compositions, and exclusive SKUs to appeal to a

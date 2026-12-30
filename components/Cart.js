@@ -191,7 +191,7 @@ const Cart = () => {
                                             {cart?.length > 0 && (
                                                 <div className="myGray" style={{ textAlign: 'right', fontWeight: 400, lineHeight: '20px' }}>
                                                     Subtotal: ${money(subtotal)}<br />
-                                                    Delivery: ${money(DELIVERY_FEE)}
+                                                    Delivery in Lebanon: ${money(DELIVERY_FEE)}
                                                 </div>
                                             )}
                                             <div className="Checkout_Cart_LineItems_LineItem_Price" style={{ position: 'static' }}>

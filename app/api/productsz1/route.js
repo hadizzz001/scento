@@ -1,3 +1,4 @@
+import { titlePattern } from '../../lib/brand';
 import { toPublic } from '../../lib/internalCodes';
 import clientPromise from '../../lib/mongodb';
 import { NextResponse } from 'next/server';
@@ -23,7 +24,7 @@ export async function GET(req) {
     const query = { category: { $ne: 'Pool Trays' } }; // Always exclude 'Pool Trays'
 
     if (search) {
-      query.title = { $regex: search, $options: 'i' }; // case-insensitive search
+      query.title = { $regex: titlePattern(search), $options: 'i' }; // case-insensitive search
     }
 
     if (cat) {

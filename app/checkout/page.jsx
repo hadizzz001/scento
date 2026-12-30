@@ -577,7 +577,7 @@ useEffect(() => {
                             </td>
                           </tr>
                           <tr className="shipping_total_fee">
-                            <td colSpan={1}><span style={{ color: "#82838e" }}>Delivery</span></td>
+                            <td colSpan={1}><span style={{ color: "#82838e" }}>Delivery in Lebanon</span></td>
                             <td colSpan={1} style={{ textAlign: "right" }}>
                               <span className="woocommerce-Price-amount amount" style={{ color: "#82838e" }}>
                                 <bdi>
@@ -758,7 +758,7 @@ useEffect(() => {
                                     >
                                       <div className="wfacp_internal_form_wrap wfacp-comm-title ">
                                         <h2 className="wfacp_section_heading wfacp_section_title ">
-                                          Shipping Information
+                                          Delivery Information
                                         </h2>
                                       </div>
                                       <div className="wfacp-comm-form-detail clearfix">
@@ -1286,7 +1286,7 @@ useEffect(() => {
                                                   </tr>
 
                                                   <tr className="shipping_total_fee">
-                                                    <td colSpan={1}><span style={{ color: "#82838e" }}>Delivery</span></td>
+                                                    <td colSpan={1}><span style={{ color: "#82838e" }}>Delivery in Lebanon</span></td>
                                                     <td colSpan={1} style={{ textAlign: "right" }}>
                                                       <span className="woocommerce-Price-amount amount" style={{ color: "#82838e" }}>
                                                         <bdi>

@@ -1655,37 +1655,3 @@ html[data-splash="off"] .site-splash {
     opacity: 0;
   }
 }
-
-/* Announcement bar (components/Offer.js): slides to the next message every 3s, like the
-   previous Swiper version. The track ends with a copy of the first message so the loop is seamless. */
-.offer-ticker {
-  overflow: hidden;
-}
-
-.offer-ticker__track {
-  display: flex;
-  animation: offer-ticker 6.6s ease infinite;
-}
-
-.offer-ticker__track > div {
-  flex: 0 0 100%;
-  text-align: center;
-}
-
-@keyframes offer-ticker {
-  0%, 45.45% {
-    transform: translateX(0);
-  }
-  50%, 95.45% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(-200%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .offer-ticker__track {
-    animation-timing-function: steps(1, end);
-  }
-}

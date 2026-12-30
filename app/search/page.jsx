@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from 'next/navigation'
 import Pagination from "../../components/Pagination";
 import { cldUrl, cldSrcSet } from "../lib/cloudinary";
+import { toCard } from "../lib/shopCard";
 
 
 const Body = () => {
@@ -49,7 +50,7 @@ const Body = () => {
       .then(data => {
         if (ignore) return;
         if (data.totalPages && page > data.totalPages) return setPage(data.totalPages);
-        setTemp(data.products || []);
+        setTemp((data.products || []).map(toCard));
         setTotalPages(data.totalPages || 1);
       })
       .catch(error => console.error("Error fetching products:", error))
@@ -112,35 +113,23 @@ const Body = () => {
 
 
 {allTemp && allTemp.length > 0 ? (
-  allTemp.map((item, index) => {
-    const shortDesc =
-      item.description && item.description.length > 10
-        ? item.description.replace(/<[^>]+>/g, "").substring(0, 40) + "..."
-        : item.description?.replace(/<[^>]+>/g, "") || "";
-
-    return (
+  allTemp.map((item, index) => (
       <a className="mb-5" key={item._id} href={`/product?id=${item._id}`}>
         <div className="myTable">
           {/* 1st Row - Square Image */}
           <div className="w-full aspect-square overflow-hidden relative ">
             <img
-              src={cldUrl(item.img?.[0], 600)}
-              srcSet={cldSrcSet(item.img?.[0], [300, 450, 600, 800])}
+              src={cldUrl(item.img, 600)}
+              srcSet={cldSrcSet(item.img, [300, 450, 600, 800])}
               sizes="(min-width: 768px) 370px, 50vw"
               alt={item.title}
               loading={index < 4 ? "eager" : "lazy"}
               decoding="async"
               className="w-full h-full object-cover"
             />
-            {(
-              (item.type === "single" && parseInt(item.stock) === 0) ||
-              (item.type === "collection" &&
-                item.color?.every(color =>
-                  color.sizes?.every(size => parseInt(size.qty) === 0)
-                ))
-            ) && (
+            {item.soldOut && (
               <div className="absolute inset-0 bg-gray-600 bg-opacity-70 text-white flex items-center justify-center text-lg font-bold z-10 rounded">
-                Out of Stock
+                {item.soldOut}
               </div>
             )}
           </div>
@@ -150,37 +139,18 @@ const Body = () => {
 
           {/* 3rd Row - Description & Category */}
           <div className="myRow px-2">
-            <p className="myP1 [overflow-wrap:anywhere]">{shortDesc}</p>
+            <p className="myP1 [overflow-wrap:anywhere]">{item.shortDesc}</p>
             <p className="myP1">{item.category}</p>
           </div>
 
           {/* 4th Row - Discount & Price */}
           <div className="px-2 flex justify-between items-center">
-            <span className="line-through text-gray-500 myP2">
-              ${parseFloat(item.price).toFixed(2)}
-            </span>
-            <span className="myP2">
-              {item.type === "single" || (item.type === "collection" && !item.color)
-                ? `$${item.discount}`
-                : item.color?.length
-                ? (() => {
-                    const prices = item.color
-                      .flatMap(c => c.sizes || [])
-                      .map(s => s.price);
-                    if (prices.length === 0) return "N/A";
-                    const minPrice = Math.min(...prices);
-                    const maxPrice = Math.max(...prices);
-                    return minPrice === maxPrice
-                      ? `$${minPrice.toFixed(2)}`
-                      : `$${minPrice.toFixed(2)} - $${maxPrice.toFixed(2)}`;
-                  })()
-                : `$${item.discount}`}
-            </span>
+            <span className="line-through text-gray-500 myP2">{item.price}</span>
+            <span className="myP2">{item.priceText}</span>
           </div>
         </div>
       </a>
-    );
-  })
+  ))
 ) : (
   <div className="home___error-container">
     <h2 className="text-black text-xl dont-bold">...</h2>

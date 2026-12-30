@@ -4,6 +4,7 @@ import { addSkus } from '../../lib/addSkus';
 import { addPerTeCodes } from '../../lib/addPerTeCodes';
 import { giveBack, takeStock } from '../../lib/stock';
 import { DELIVERY_FEE } from '../../lib/money';
+import { isPreview } from '../../seo-launch-policy.mjs';
 
 export const revalidate = 10;
 
@@ -25,13 +26,15 @@ export async function POST(request) {
         db = client.db('test'); // Replace with your database name
         const collection = db.collection('Order'); // Replace with your collection name
 
-        const stock = await takeStock(db, items);
+        const stock = await takeStock(db, items, { tryOnly: isPreview() });
         if (!stock.ok && stock.busy) {
             return NextResponse.json({ error: 'Busy, please try again' }, { status: 503 });
         }
         if (!stock.ok) {
             return NextResponse.json({ error: 'Not enough stock', short: stock.short }, { status: 409 });
         }
+        // A preview only tries the order: no stock was taken, and nothing is saved.
+        if (isPreview()) return NextResponse.json({ success: true, oid: 'TEST' });
         taken = stock.taken;
 
         // Format current date

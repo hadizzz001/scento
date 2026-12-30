@@ -1,11 +1,10 @@
-import { PER_TE_CODES, perTeStaffLabel } from './perTeCodes';
-import { comingSoon, isPerTe, PER_TE_FRAGRANCES } from './perTeList';
-
-const BY_NAME = new Map(PER_TE_FRAGRANCES.map((f) => [f.name, f]));
+import { withBrand } from './brand';
+import { perTeCode, perTeStaffLabel } from './perTeCodes';
+import { isPerTe, notOnSale } from './perTeList';
 
 // Server-only: for a Per Te line, keep the customer's chosen fragrance names
 // (only names that are on the Per Te list) and add a staff label with the PT
-// code for each one, e.g. "PT058 · Christian Dior Sauvage".
+// code for each one, e.g. "PT015 · Scento d'Italia Creed Viking".
 export function addPerTeCodes(items) {
   if (!Array.isArray(items)) return items;
   return items.map((it) => {
@@ -17,12 +16,11 @@ export function addPerTeCodes(items) {
     const choices = it.perTeChoices
       .filter((n) => typeof n === 'string')
       .slice(0, 1000)
-      .map((n) => (PER_TE_CODES[n] ? n : `UNKNOWN: ${n.slice(0, 80)}`));
-    const now = Date.now();
+      .map((n) => (perTeCode(n) ? withBrand(n) : `UNKNOWN: ${n.slice(0, 80)}`));
     const staff = choices.map((n) => {
       if (n.startsWith('UNKNOWN: ')) return `CHECK · ${n}`;
-      if (comingSoon(BY_NAME.get(n), now)) return `CHECK · not released yet · ${perTeStaffLabel(n)}`;
-      return perTeStaffLabel(n);
+      const reason = notOnSale(n);
+      return reason ? `CHECK · ${reason} · ${perTeStaffLabel(n)}` : perTeStaffLabel(n);
     });
     if (Number.isFinite(Number(it.quantity)) && Number(it.quantity) !== choices.length) {
       staff.push(`CHECK · quantity is ${it.quantity} but ${choices.length} fragrances were chosen`);

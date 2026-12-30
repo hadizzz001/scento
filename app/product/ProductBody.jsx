@@ -13,7 +13,7 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay } from 'swiper/modules';
 import 'swiper/css';
 import { cldUrl, cldSrcSet } from '../lib/cloudinary';
-import { DELIVERY_FEE, money } from '../lib/money';
+import { DELIVERY_TEXT } from '../lib/money';
 
 // The look of a title, without being one: the perfume's name is the page's only <h1>.
 const priceStyle = { lineHeight: '27px', letterSpacing: '1px' };
@@ -322,7 +322,7 @@ const ProductBody = ({ product, soldOut }) => {
                       </div>
                     )}
                     <p className="mb-2 myGray">
-                      {!soldOut && 'In stock · '}Delivery ${money(DELIVERY_FEE)} per order
+                      {!soldOut && 'In stock · '}{DELIVERY_TEXT}
                     </p>
 
 
@@ -377,8 +377,9 @@ const ProductBody = ({ product, soldOut }) => {
                                 value={perTeChoices}
                                 onChange={setPerTeChoices}
                                 maxPieces={perTeStock}
+                                price={discount}
                               />
-                            ) : (
+                            ) : !product.notOnSale && (
                               <QuantitySelector initialQty={quantity} onChange={setQuantity} productId={id} type={type} selectedColor={selectedColor} selectedSize={selectedSize} />
                             )}
                             <div className=""></div>
@@ -394,7 +395,7 @@ const ProductBody = ({ product, soldOut }) => {
                                     <span>ADD TO BAG</span>
                                   </button>
                                 ) : (
-                                  <OutOfStockComponent itemName={title} />
+                                  <OutOfStockComponent itemName={title} notOnSale={product.notOnSale} />
                                 )}
 
                               </span>

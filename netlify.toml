@@ -1,15 +1,13 @@
 # Netlify reads this file at every deploy (production and previews). It only adds
 # the redirect below; the build settings stay the ones in the Netlify dashboard.
 
-# The brand profile (December 2026, 35 mL) is on Cloudinary, like the shop's
-# images, so its downloads do not use Netlify bandwidth. The Profile link in
-# components/Navbar2.tsx opens the same address.
-# Old links and old search results of /file.pdf keep working: they are sent there.
+# Old links and old search results of /file.pdf (the first brand profile) keep working:
+# they are sent to /brand-profile, the address of the Profile link in the menu
+# (app/brand-profile/route.js opens the right PDF).
 # 301 = moved for good, so Google replaces the old address in its results.
 # force: the old file is still in public/, and Netlify would serve it otherwise.
-# A new profile gets a new Cloudinary address (new version number): change both places.
 [[redirects]]
   from = "/file.pdf"
-  to = "https://res.cloudinary.com/dciku5di2/image/upload/v1798016509/scento-ditalia-brand-profile.pdf"
+  to = "/brand-profile"
   status = 301
   force = true

@@ -1,15 +1,15 @@
 "use client";
 import { useMemo, useState } from "react";
+import { BRAND, withoutBrand } from "../app/lib/brand";
 import { comingSoon, PER_TE_FRAGRANCES, PER_TE_MINIMUM } from "../app/lib/perTeList";
 
 // Searchable, scrollable list of Per Te fragrances. The customer taps a
 // fragrance to add one bottle of it; the same fragrance can be added twice.
 // Shows names only: PT codes are never sent to the browser.
-export default function PerTePicker({ value = [], onChange, maxPieces }) {
+export default function PerTePicker({ value = [], onChange, maxPieces, price }) {
   const [query, setQuery] = useState("");
   const chosen = Array.isArray(value) ? value : [];
   const atMax = Number.isFinite(maxPieces) && chosen.length >= maxPieces;
-  const now = Date.now(); // the new fragrances open by themselves on their release date
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -31,7 +31,7 @@ export default function PerTePicker({ value = [], onChange, maxPieces }) {
         Browse Per Te fragrances
       </p>
       <p className="text-sm myGray" style={{ marginBottom: 8 }}>
-        Choose at least {PER_TE_MINIMUM} · 35 mL EDP · USD 6.60 each. Tap a fragrance to add it.
+        Choose at least {PER_TE_MINIMUM} · 35 mL EDP · USD {price} each. Tap a fragrance to add it.
       </p>
 
       <input
@@ -54,8 +54,9 @@ export default function PerTePicker({ value = [], onChange, maxPieces }) {
         )}
         {shown.map((f) => {
           const count = chosen.filter((c) => c === f.name).length;
-          const soon = comingSoon(f, now);
-          const disabled = !!soon || atMax;
+          const soon = comingSoon(f); // the new fragrances open by themselves on their release date
+          const off = f.out || !!soon;
+          const disabled = off || atMax;
           return (
             <li key={f.name}>
               <button
@@ -72,13 +73,16 @@ export default function PerTePicker({ value = [], onChange, maxPieces }) {
                   gap: 8,
                   borderBottom: "1px solid #f1f1f1",
                   background: count > 0 ? "#f6f1ea" : "transparent",
-                  opacity: soon ? 0.55 : 1,
+                  opacity: off ? 0.55 : 1,
                   cursor: disabled ? "not-allowed" : "pointer",
                 }}
               >
-                <span>{f.name}</span>
+                <span>
+                  <small style={{ display: "block", opacity: 0.6, lineHeight: 1.2 }}>{BRAND}</small>
+                  {withoutBrand(f.name)}
+                </span>
                 <span className="text-sm" style={{ whiteSpace: "nowrap" }}>
-                  {soon ? `Coming soon · ${soon}` : count > 0 ? `× ${count}` : "+ Add"}
+                  {f.out ? "Out of stock" : soon ? soon : count > 0 ? `× ${count}` : "+ Add"}
                 </span>
               </button>
             </li>

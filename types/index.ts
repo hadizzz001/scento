@@ -19,6 +19,7 @@ export interface TempProps{
     color: JSON;
     type: string;
     description: string;
+    notOnSale?: string;
 }
 
 export interface TempProps1{ 

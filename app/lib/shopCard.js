@@ -1,4 +1,4 @@
-// One Shop tile: only what the tile shows. The server makes the first page's tiles
+// One tile of the Shop and of the search: only what the tile shows. The server makes the first page's tiles
 // for the HTML and the browser makes the other pages' tiles with this same
 // function, so both look the same, and the page carries no stock counts.
 export function toCard(item) {
@@ -7,13 +7,14 @@ export function toCard(item) {
       ? item.description.replace(/<[^>]+>/g, "").substring(0, 40) + "..."
       : item.description?.replace(/<[^>]+>/g, "") || "";
 
-  const soldOut = Boolean(
+  // Written over the picture: "Out of Stock", "Coming Soon", or nothing.
+  const noneLeft =
     (item.type === "single" && parseInt(item.stock) === 0) ||
     (item.type === "collection" &&
       item.color?.every(color =>
         color.sizes?.every(size => parseInt(size.qty) === 0)
-      ))
-  );
+      ));
+  const soldOut = item.notOnSale || (noneLeft ? "Out of Stock" : "");
 
   const priceText =
     item.type === "single" || (item.type === "collection" && !item.color)

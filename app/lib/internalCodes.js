@@ -1,3 +1,6 @@
+import { withBrand } from './brand';
+import { withPriceNow } from './money';
+import { holdOn } from './onHold';
 import { SCENTO_ONE_CODES } from './scentoOneCodes';
 // Internal product codes (SDI codes like SDIG023, Per Te refs like PT-058, and
 // barcodes) are for staff only. Everything the shop sends to a customer's
@@ -81,14 +84,27 @@ export function toPublicProduct(product) {
   return rest;
 }
 
+/** Why a product must not be ordered now ('Coming Soon', 'Out of Stock'), otherwise '' (see onHold.js). */
+export const onHold = (product) => holdOn(extractSku(product), textOf(product?.description), product?.title);
+
+// A product on sale is shown with its full name and at today's price. The lines of an
+// order are not (toPublicOrder below): they keep the name and the price of that day.
+// One that must not be ordered now says why in `notOnSale`, and never how many are left.
+const forSale = (product) => {
+  const shown = withPriceNow(toPublicProduct(product));
+  if (typeof shown?.title !== 'string') return shown;
+  const notOnSale = onHold(product);
+  return { ...shown, title: withBrand(shown.title), ...(notOnSale && { notOnSale, stock: '0' }) };
+};
+
 // Accepts whatever a route is about to return: one product, a list of
 // products, or an object like { products: [...] } / { product: {...} }.
 export function toPublic(data) {
-  if (Array.isArray(data)) return data.map(toPublicProduct);
+  if (Array.isArray(data)) return data.map(forSale);
   if (data && typeof data === 'object') {
-    if (Array.isArray(data.products)) return { ...data, products: data.products.map(toPublicProduct) };
-    if (data.product && typeof data.product === 'object') return { ...data, product: toPublicProduct(data.product) };
-    if ('description' in data || 'sku' in data) return toPublicProduct(data);
+    if (Array.isArray(data.products)) return { ...data, products: data.products.map(forSale) };
+    if (data.product && typeof data.product === 'object') return { ...data, product: forSale(data.product) };
+    if ('description' in data || 'sku' in data) return forSale(data);
   }
   return data;
 }

@@ -5,8 +5,10 @@ import clientPromise from '../../lib/mongodb';
 import { addSkus } from '../../lib/addSkus';
 import { addPerTeCodes } from '../../lib/addPerTeCodes';
 import { DELIVERY_FEE } from '../../lib/money';
+import { isPreview } from '../../seo-launch-policy.mjs';
 
 export async function POST(req: NextRequest) {
+  if (isPreview()) return NextResponse.json({ success: true }); // only tried: no email to the office
   try {
     const data = await req.json();
 

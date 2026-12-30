@@ -1,9 +1,17 @@
 "use client";
 
 import React, { createContext, startTransition, useContext, useEffect, useReducer, useState } from "react";
-import { lineTotal, roundCents } from "../lib/money";
+import { withBrand } from "../lib/brand";
+import { lineTotal, roundCents, withPriceNow } from "../lib/money";
 
 const CartContext = createContext();
+
+// A bag filled some days ago gets today's price and full names, on the page and in the order.
+const asSoldNow = (line) => withPriceNow({
+  ...line,
+  title: withBrand(line.title),
+  ...(Array.isArray(line.perTeChoices) && { perTeChoices: line.perTeChoices.map(withBrand) }),
+});
 
 const cartReducer = (state, action) => {
   switch (action.type) {
@@ -25,7 +33,7 @@ const CartProvider = ({ children }) => {
     if (typeof window !== "undefined") {
       try {
         const storedCart = localStorage.getItem("cart");
-        return storedCart ? JSON.parse(storedCart) : initial;
+        return storedCart ? JSON.parse(storedCart).map(asSoldNow) : initial;
       } catch (error) {
         console.error("Error parsing cart from localStorage:", error);
         return initial;

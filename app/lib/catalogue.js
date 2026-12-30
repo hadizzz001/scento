@@ -4,6 +4,7 @@
 // /api/category routes, and the same toPublic(): no internal codes reach the page.
 import { ObjectId } from 'mongodb';
 import clientPromise from './mongodb';
+import { withBrand } from './brand';
 import { toPublic } from './internalCodes';
 
 const NOT_TRAYS = { category: { $ne: 'Pool Trays' } };
@@ -33,7 +34,7 @@ export const shopFirstPage = (limit = 10) =>
       products
         .find(NOT_TRAYS)
         .limit(limit)
-        .project({ title: 1, description: 1, category: 1, img: 1, price: 1, discount: 1, type: 1, stock: 1, color: 1 })
+        .project({ title: 1, sku: 1, description: 1, category: 1, img: 1, price: 1, discount: 1, type: 1, stock: 1, color: 1 })
         .toArray(),
     ]);
     return { products: plain(toPublic(list)), totalPages: Math.ceil(total / limit) };
@@ -47,7 +48,7 @@ export const latestProducts = (count = 10) =>
       .find(NOT_TRAYS)
       .sort({ _id: -1 })
       .limit(count)
-      .project({ title: 1, description: 1, category: 1, img: 1, price: 1, discount: 1 })
+      .project({ title: 1, sku: 1, description: 1, category: 1, img: 1, price: 1, discount: 1 })
       .toArray();
     // A tile shows the first picture only.
     return plain(toPublic(list)).map((p) => ({ ...p, img: Array.isArray(p.img) ? p.img.slice(0, 1) : p.img }));
@@ -58,7 +59,7 @@ export const perfumeIndex = () =>
   read('the list of perfumes', async () => {
     const list = await (await db()).collection('Product').find(NOT_TRAYS).project({ title: 1 }).toArray();
     return list
-      .map((p) => ({ id: String(p._id), title: String(p.title ?? '').trim() }))
+      .map((p) => ({ id: String(p._id), title: withBrand(p.title) }))
       .filter((p) => p.title)
       .sort((a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' }));
   }, []);
@@ -91,5 +92,5 @@ export async function productById(id) {
   const found = await (await db()).collection('Product').findOne({ _id: new ObjectId(id) });
   if (!found) return null;
   const { stock, ...product } = plain(toPublic(found));
-  return { product, soldOut: isSoldOut(found) };
+  return { product, soldOut: Boolean(product.notOnSale) || isSoldOut(found) };
 }
